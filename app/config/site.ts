@@ -13,7 +13,7 @@ export const siteConfig = {
   promo: {
     text: "Discover stores and products around you.",
     linkLabel: "Explore nearby",
-    href: "/stores",
+    href: "/nearby",
   },
 
   socials: [
@@ -49,7 +49,7 @@ export const siteConfig = {
    */
   nav: [
     { label: "Home", href: "/" },
-    { label: "How It Works", href: "/how-it-works" },
+    { label: "About Corisio", href: "/about" },
     { label: "For Businesses", href: "/business" },
   ] satisfies NavItem[],
 
@@ -73,10 +73,10 @@ export const siteConfig = {
     {
       title: "Discover",
       links: [
-        { label: "Nearby Stores", href: "/stores" },
+        { label: "Nearby Stores", href: "/nearby" },
         { label: "Browse Products", href: "/products" },
         { label: "Categories", href: "/categories" },
-        { label: "How It Works", href: "/how-it-works" },
+        { label: "About Corisio", href: "/how-it-works" },
         { label: "Delivery", href: "/delivery" },
       ],
     },
@@ -85,7 +85,7 @@ export const siteConfig = {
       title: "For Businesses",
       links: [
         { label: "List Your Store", href: "/business" },
-        { label: "How It Works", href: "/business/how-it-works" },
+        { label: "About Corisio", href: "/business/how-it-works" },
         { label: "Business Benefits", href: "/business/benefits" },
         { label: "Business Pricing", href: "/business/pricing" },
         { label: "Partner With Us", href: "/contact" },

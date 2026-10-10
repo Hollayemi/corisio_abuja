@@ -31,7 +31,7 @@ export default function StoreClient({ slug }: { slug: string }) {
         <p className="mt-2 text-sm text-neutral-500">{notFound ? "It may have been removed or the link is wrong." : getErrorMessage(result.error)}</p>
         <div className="mt-6 flex justify-center gap-3">
           {!notFound && <button onClick={() => result.refetch()} className="rounded-lg bg-corisio-blue px-5 py-2.5 text-sm font-semibold text-white">Try again</button>}
-          <Link href="/stores" className="rounded-lg border border-neutral-200 px-5 py-2.5 text-sm font-semibold text-neutral-700">Back to map</Link>
+          <Link href="/nearby" className="rounded-lg border border-neutral-200 px-5 py-2.5 text-sm font-semibold text-neutral-700">Back to map</Link>
         </div>
       </div>
     );
@@ -57,7 +57,7 @@ function StoreView({ store }: { store: PublicStoreDetail }) {
         <img src={store.banner || store.logo || FALLBACK_STORE_IMAGE} alt={store.name} className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1100px] px-4 pb-6 text-white sm:px-6">
-          <Link href="/stores" className="text-xs font-medium text-white/80 hover:text-white">← Back to map</Link>
+          <Link href="/nearby" className="text-xs font-medium text-white/80 hover:text-white">← Back to map</Link>
           {store.categories[0] && <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-corisio-yellow">{store.categories[0].name}</p>}
           <h1 className="text-2xl font-bold sm:text-4xl">{store.name}</h1>
         </div>

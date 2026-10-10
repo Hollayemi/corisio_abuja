@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "How it works",
+  title: "About Corisio",
   description: "Corisio helps you find essential products at stores near you — search, compare, and go.",
 };
 
@@ -47,7 +47,7 @@ export default function HowItWorksPage() {
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/80">
             Corisio is a discovery platform for local commerce. We connect people to nearby physical stores, quickly and easily, so everyday essentials are never far away.
           </p>
-          <Link href="/stores" className="mt-8 inline-block rounded-lg bg-corisio-yellow px-6 py-3 text-sm font-semibold text-corisio-blue transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <Link href="/nearby" className="mt-8 inline-block rounded-lg bg-corisio-yellow px-6 py-3 text-sm font-semibold text-corisio-blue transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             Explore stores on the map
           </Link>
         </div>

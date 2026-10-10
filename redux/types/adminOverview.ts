@@ -114,11 +114,8 @@ export type AdminOverview = {
   week: AdminOverviewWeek;
   stats: AdminOverviewStats;
   modules: AdminOverviewModules;
-  /** Daily sales for the last 30 days, oldest first. The page shows 7 or 30 of them. */
   salesTrend?: AdminOverviewSalesPoint[];
-  /** Order counts per status for the current month, in any order. */
   ordersByStatus?: AdminOverviewStatusCount[];
-  /** The most urgent few, newest first. The page shows what it is given. */
   attention: AdminAttentionItem[];
 };
 

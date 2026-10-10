@@ -185,7 +185,6 @@ export default function ServicePage({
         </div>
       </section>
 
-      {/* How it works */}
       <section
         id="how-it-works"
         aria-labelledby="how-it-works-heading"
@@ -199,7 +198,7 @@ export default function ServicePage({
             viewport={viewportOnce}
           >
             <p className="text-sm uppercase tracking-wide text-white/70">
-              How it works
+              About Us
             </p>
 
             <h2

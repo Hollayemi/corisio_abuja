@@ -24,7 +24,7 @@ export default function LandingCTA() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
-            href="/stores"
+            href="/nearby"
             className="inline-flex h-11 items-center rounded-lg bg-corisio-yellow px-6 text-sm font-medium text-black transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Find stores near me
