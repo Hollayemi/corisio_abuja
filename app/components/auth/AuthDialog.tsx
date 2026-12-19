@@ -81,11 +81,11 @@ export default function AuthDialog({
 
       {view !== "welcome" && (
         <Image
-          src={siteConfig.logo}
+          src={siteConfig.logobrand}
           alt={siteConfig.name}
           width={120}
           height={64}
-          className="mx-auto h-16 w-auto"
+          className="mx-auto mt-5 h-8 w-30"
         />
       )}
 

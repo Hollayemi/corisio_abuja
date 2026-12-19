@@ -13,6 +13,8 @@ import { ProductTable, ProductTableSkeleton } from "@/app/components/admin/inven
 import { notify } from "@/lib/notify";
 import { getErrorMessage } from "@/redux/config/errors";
 import { useGetInventoryStatsQuery, useListProductsQuery } from "@/redux/slices/inventoryApi";
+import { useAuth } from "@/lib/auth/hooks";
+import { primaryStore, storeMemberships } from "@/lib/auth/staff";
 
 const DEFAULT_PER_PAGE = 8;
 
@@ -27,6 +29,9 @@ function useDebouncedValue<T>(value: T, delayMs: number) {
 }
 
 export default function InventoryPage() {
+  const { user } = useAuth();
+  const membership = primaryStore(user);
+  
   const { openDialog } = useDialog();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -66,15 +71,16 @@ export default function InventoryPage() {
 
     const header = ["Product ID", "Name", "Category", "SKU", "Unit Price", "Stock", "Reorder Level", "Status"];
     const rows = list.items.map((p) => [
-      p.productId,
+      p.code,
       p.name,
       p.category.name,
       p.sku,
       String(p.unitPrice),
       String(p.stock),
       String(p.reorderLevel),
-      p.stockStatus,
+      p.status,
     ]);
+    console.log(rows)
     const csv = [header, ...rows]
       .map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(","))
       .join("\n");
@@ -83,7 +89,7 @@ export default function InventoryPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `luxol-inventory-page-${page}.csv`;
+    link.download = `${membership?.storeSlug}-inventory-page-${page}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     notify.success("Export started", { message: "This page's products were downloaded as a CSV." });

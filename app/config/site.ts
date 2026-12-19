@@ -6,6 +6,7 @@ export type NavItem = {
 export const siteConfig = {
   name: "Corisio",
   logo: "/logo-hw.png",
+  logobrand: "/logo-h.png",
   email: "support@corisio.com",
   phone: "+234 814 770 2684",
   address: "Abuja, Nigeria",
@@ -74,9 +75,9 @@ export const siteConfig = {
       title: "Discover",
       links: [
         { label: "Nearby Stores", href: "/nearby" },
-        { label: "Browse Products", href: "/products" },
-        { label: "Categories", href: "/categories" },
-        { label: "About Corisio", href: "/how-it-works" },
+        { label: "Browse Products", href: "/shop" },
+        { label: "Categories", href: "/search" },
+        { label: "About Corisio", href: "/about" },
         { label: "Delivery", href: "/delivery" },
       ],
     },
@@ -84,19 +85,18 @@ export const siteConfig = {
     {
       title: "For Businesses",
       links: [
-        { label: "List Your Store", href: "/business" },
-        { label: "About Corisio", href: "/business/how-it-works" },
+        { label: "List Your Store", href: "/dashboard" },
+        { label: "About Corisio", href: "/business" },
         { label: "Business Benefits", href: "/business/benefits" },
         { label: "Business Pricing", href: "/business/pricing" },
         { label: "Partner With Us", href: "/contact" },
       ],
     },
-
     {
       title: "Company",
       links: [
         { label: "About Corisio", href: "/about" },
-        { label: "Contact Us", href: "/contact" },
+        { label: "Contact Us", href: "/account?tab=support" },
         { label: "Help & Support", href: "/help" },
         { label: "Privacy Policy", href: "/privacy" },
         { label: "Terms & Conditions", href: "/terms" },
