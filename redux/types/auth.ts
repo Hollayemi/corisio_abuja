@@ -51,6 +51,11 @@ export type User = {
   updatedAt?: string;
   /** Empty until the person has a store */
   memberships?: StoreMembership[];
+  /**
+   * Platform admin permission keys (e.g. "stores.manage"). Only sent for
+   * platform staff; see lib/auth/superAdmin.ts. The backend enforces them.
+   */
+  permissions?: string[];
 };
 
 /** RegisterDto */

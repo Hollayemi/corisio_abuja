@@ -6,7 +6,20 @@
  */
 
 export type CategoryStatus = "ACTIVE" | "INACTIVE";
-export type ProductStatus = "ACTIVE" | "INACTIVE" | "DRAFT";
+/**
+ * ACTIVE / INACTIVE / DRAFT are the store's choice. The last three are set by
+ * Corisio's team: a product waiting for review, refused, or pulled.
+ */
+export type ProductStatus =
+  | "ACTIVE"
+  | "INACTIVE"
+  | "DRAFT"
+  | "PENDING_REVIEW"
+  | "REJECTED"
+  | "SUSPENDED";
+
+/** Statuses a store owner may pick themselves. */
+export type StoreSelectableProductStatus = Extract<ProductStatus, "ACTIVE" | "INACTIVE" | "DRAFT">;
 export type StockStatus =
   | "IN_STOCK"
   | "LOW_STOCK"
@@ -83,6 +96,8 @@ export type Product = {
   reorderLevel: number;
   stockStatus: StockStatus;
   status: ProductStatus;
+  /** Why Corisio rejected or suspended it. Only set for those two statuses. */
+  moderationReason?: string | null;
   tags: string[];
   displayOrder?: number;
   updatedAt: string;
@@ -101,7 +116,8 @@ export type CreateProductRequest = {
   weight?: number | null;
   stock: number;
   reorderLevel: number;
-  status: ProductStatus;
+  /** Stores can't send the review statuses; the server refuses them. */
+  status: StoreSelectableProductStatus;
   tags?: string[];
 };
 

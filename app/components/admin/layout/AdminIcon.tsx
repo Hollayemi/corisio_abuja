@@ -148,6 +148,38 @@ const INLINE_ICONS = {
       <path d="M12 13v8" />
     </Svg>
   ),
+  payments: (p: SvgProps) => (
+    <Svg {...p}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+      <path d="M3 10h18" />
+      <path d="M7 15h3" />
+    </Svg>
+  ),
+  activity: (p: SvgProps) => (
+    <Svg {...p}>
+      <path d="M3 12h4l2.5-6 5 12L17 12h4" />
+    </Svg>
+  ),
+  verification: (p: SvgProps) => (
+    <Svg {...p}>
+      <path d="M12 3l7 3v5.5c0 4.2-2.8 7.4-7 9.5-4.2-2.1-7-5.3-7-9.5V6l7-3z" />
+      <path d="M8.8 12l2.2 2.2 4.2-4.4" />
+    </Svg>
+  ),
+  wallet: (p: SvgProps) => (
+    <Svg {...p}>
+      <path d="M4 7.5A2.5 2.5 0 016.5 5H18v3" />
+      <path d="M4 7.5V17a2 2 0 002 2h13a1 1 0 001-1v-9a1 1 0 00-1-1H6.5A2.5 2.5 0 014 7.5z" />
+      <circle cx="16" cy="13.5" r="1.1" />
+    </Svg>
+  ),
+  document: (p: SvgProps) => (
+    <Svg {...p}>
+      <path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" />
+      <path d="M14 3v4h4" />
+      <path d="M9 12h6M9 16h4" />
+    </Svg>
+  ),
   pause: (p: SvgProps) => (
     <Svg {...p}>
       <line x1="9" y1="5" x2="9" y2="19" />

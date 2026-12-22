@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getServerUser } from "@/lib/auth/server";
 import AdminShell from "@/app/components/admin/layout/AdminShell";
+import StoreStatusBanner from "@/app/components/admin/verification/StoreStatusBanner";
 import {
   canAccessDashboard,
   DASHBOARD_AUTH_PATH,
@@ -31,5 +32,11 @@ export default async function AdminProtectedLayout({
   // Store users show their role in the store ("OWNER"), not the account role ("HAS_STORE")
   const role = isStaffRole(user.role) ? user.role : (primaryStore(user)?.role ?? user.role);
 
-  return <AdminShell user={{ name, email, role, image: avatarUrl }}>{children}</AdminShell>;
+  return (
+    <AdminShell user={{ name, email, role, image: avatarUrl }}>
+      {/* Only store users have a store to review; platform staff never see this */}
+      {!isStaffRole(user.role) && <StoreStatusBanner />}
+      {children}
+    </AdminShell>
+  );
 }

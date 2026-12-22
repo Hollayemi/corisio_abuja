@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import AdminHeader from "./AdminHeader";
 import AdminSidebar from "./AdminSidebar";
+import { storeNav, type AdminNavConfig } from "@/app/config/admin";
 import type { AdminUser } from "./UserMenu";
 
 /**
@@ -12,9 +13,12 @@ import type { AdminUser } from "./UserMenu";
  */
 export default function AdminShell({
   user,
+  nav = storeNav,
   children,
 }: {
   user: AdminUser;
+  /** Which sidebar to show. Defaults to the store-owner dashboard's. */
+  nav?: AdminNavConfig;
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -54,6 +58,9 @@ export default function AdminShell({
         menuOpen={menuOpen}
         onToggleCollapsed={() => setCollapsed((v) => !v)}
         onOpenMenu={() => setMenuOpen(true)}
+        homeHref={nav.home}
+        settingsHref={nav.settings.href}
+        signInPath={nav.signInPath}
       />
 
       <div className="flex min-h-0 flex-1">
@@ -66,6 +73,7 @@ export default function AdminShell({
         )}
 
         <AdminSidebar
+          nav={nav}
           collapsed={collapsed}
           open={menuOpen}
           onClose={() => setMenuOpen(false)}

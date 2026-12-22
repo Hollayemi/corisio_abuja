@@ -10,6 +10,15 @@ export type AdminNavItem = {
   external?: boolean;
 };
 
+/** What a sidebar needs. The store-owner dashboard and the platform admin each have one. */
+export type AdminNavConfig = {
+  /** "/dashboard" or "/super-admin": only matches itself, so Overview isn't always highlighted. */
+  home: string;
+  signInPath: string;
+  sections: { label: string; items: AdminNavItem[] }[];
+  settings: AdminNavItem;
+};
+
 /**
  * The admin sidebar. Add a page here and it shows up in the menu, and the
  * active highlight follows the URL automatically.
@@ -25,6 +34,8 @@ export const adminNav = {
     { label: "Promotions", href: "/dashboard/promotions", icon: "promotions" },
     { label: "Delivery & Schedule", href: "/dashboard/delivery", icon: "delivery" },
     { label: "Analytics", href: "/dashboard/analytics", icon: "analytics" },
+    { label: "Earnings", href: "/dashboard/earnings", icon: "wallet" },
+    { label: "Verification", href: "/dashboard/verification", icon: "verification" },
   ],
   settings: { label: "Settings", href: "/dashboard/settings", icon: "settings" },
 } satisfies {
@@ -32,8 +43,16 @@ export const adminNav = {
   settings: AdminNavItem;
 };
 
-/** "/dashboard" only matches itself; other items also match their sub pages. */
-export function isNavActive(pathname: string, href: string) {
-  if (href === "/dashboard") return pathname === "/dashboard";
+/** The store-owner dashboard's sidebar, in the shape the shell takes. */
+export const storeNav: AdminNavConfig = {
+  home: "/dashboard",
+  signInPath: "/dashboard/auth",
+  sections: [{ label: "Core Services", items: adminNav.core }],
+  settings: adminNav.settings,
+};
+
+/** The home page only matches itself; other items also match their sub pages. */
+export function isNavActive(pathname: string, href: string, home = "/dashboard") {
+  if (href === home) return pathname === home;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

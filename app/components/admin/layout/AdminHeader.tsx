@@ -14,12 +14,18 @@ export default function AdminHeader({
   menuOpen,
   onToggleCollapsed,
   onOpenMenu,
+  homeHref = "/dashboard",
+  settingsHref,
+  signInPath,
 }: {
   user: AdminUser;
   collapsed: boolean;
   menuOpen: boolean;
   onToggleCollapsed: () => void;
   onOpenMenu: () => void;
+  homeHref?: string;
+  settingsHref?: string;
+  signInPath?: string;
 }) {
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,7 +46,7 @@ export default function AdminHeader({
           <AdminIcon name="menu" className="size-6" />
         </button>
 
-        <Link href="/dashboard" aria-label={`${siteConfig.name} admin home`}>
+        <Link href={homeHref} aria-label={`${siteConfig.name} admin home`}>
           <Image
             src="/logo-h.png"
             alt={siteConfig.name}
@@ -101,7 +107,7 @@ export default function AdminHeader({
           <AdminIcon name="bell" className="size-6" />
         </button>
 
-        <UserMenu user={user} />
+        <UserMenu user={user} settingsHref={settingsHref} signInPath={signInPath} />
       </div>
     </header>
   );

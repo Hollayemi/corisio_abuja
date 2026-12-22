@@ -40,10 +40,18 @@ function Avatar({ user }: { user: AdminUser }) {
 }
 
 /** Profile button in the top bar, with a small menu (Settings, Log Out). */
-export default function UserMenu({ user }: { user: AdminUser }) {
+export default function UserMenu({
+  user,
+  settingsHref = adminNav.settings.href,
+  signInPath,
+}: {
+  user: AdminUser;
+  settingsHref?: string;
+  signInPath?: string;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const { signOut, loading } = useAdminSignOut();
+  const { signOut, loading } = useAdminSignOut(signInPath);
 
   useEffect(() => {
     if (!open) return;
@@ -106,7 +114,7 @@ export default function UserMenu({ user }: { user: AdminUser }) {
           <hr className="mb-1 border-neutral-100" />
 
           <Link
-            href={adminNav.settings.href}
+            href={settingsHref}
             role="menuitem"
             onClick={() => setOpen(false)}
             className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-neutral-700 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-corisio-blue"

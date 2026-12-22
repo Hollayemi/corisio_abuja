@@ -4,7 +4,10 @@ import { useState } from "react";
 import { notify } from "@/lib/notify";
 import { getErrorMessage } from "@/redux/config/errors";
 import { useCreateProductMutation, useUpdateProductMutation } from "@/redux/slices/inventoryApi";
-import type { Product, ProductStatus, VariantOption } from "@/redux/types";
+import type { Product, ProductStatus, StoreSelectableProductStatus, VariantOption } from "@/redux/types";
+
+const isStoreStatus = (s: ProductStatus): s is StoreSelectableProductStatus =>
+  s === "ACTIVE" || s === "INACTIVE" || s === "DRAFT";
 import {
   ImageUploadField,
   SelectField,
@@ -25,7 +28,7 @@ const UNIT_TYPES = ["pc", "kg", "g", "bag", "tray", "l", "ml", "pack"].map((u) =
   value: u,
 }));
 
-const STATUS_OPTIONS: { label: string; value: ProductStatus }[] = [
+const STATUS_OPTIONS: { label: string; value: StoreSelectableProductStatus }[] = [
   { label: "Active", value: "ACTIVE" },
   { label: "Draft", value: "DRAFT" },
   { label: "Inactive", value: "INACTIVE" },
@@ -63,7 +66,12 @@ export function ProductFormDialog({
   const [reorderLevel, setReorderLevel] = useState(
     product ? String(product.reorderLevel) : "",
   );
-  const [status, setStatus] = useState<ProductStatus>(product?.status ?? "ACTIVE");
+  // Corisio's review statuses aren't the store's to change. A product in review or
+  // suspended keeps its status; a rejected one starts as a draft until it's resubmitted.
+  const reviewLocked = product?.status === "PENDING_REVIEW" || product?.status === "SUSPENDED";
+  const [status, setStatus] = useState<StoreSelectableProductStatus>(
+    !product ? "ACTIVE" : isStoreStatus(product.status) ? product.status : "DRAFT",
+  );
   const [tags, setTags] = useState<string[]>(product?.tags ?? []);
   const [error, setError] = useState("");
 
@@ -80,7 +88,7 @@ export function ProductFormDialog({
     if (!valid || loading) return;
     setError("");
 
-    const body = {
+    const base = {
       variantOption,
       name: name.trim(),
       categoryId,
@@ -90,17 +98,15 @@ export function ProductFormDialog({
       unitPrice: Number(unitPrice),
       weight: weight.trim() ? Number(weight) : undefined,
       reorderLevel: reorderLevel.trim() ? Number(reorderLevel) : 0,
-      status,
       tags,
     };
-    console.log(body)
 
     try {
       if (product) {
-        await updateProduct({ id: product.id, ...body }).unwrap();
+        await updateProduct({ id: product.id, ...base, status: reviewLocked ? undefined : status }).unwrap();
         notify.success("Product updated", { message: `"${name}" was saved.` });
       } else {
-        await createProduct({ ...body, stock: Number(stock) }).unwrap();
+        await createProduct({ ...base, status, stock: Number(stock) }).unwrap();
         notify.success("Product created", { message: `"${name}" was added to the catalog.` });
       }
       close();
@@ -231,14 +237,40 @@ export function ProductFormDialog({
                 required
               />
             )}
-            <SelectField
-              label="Product Status"
-              hint="Active products are visible and available for purchase."
-              value={status}
-              onChange={(v) => setStatus(v as ProductStatus)}
-              options={STATUS_OPTIONS}
-              placeholder="Select the product status"
-            />
+            {product?.status === "REJECTED" && (
+              <div role="note" className="col-span-full rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                <p className="font-semibold">Corisio didn&apos;t approve this product</p>
+                <p className="mt-1">{product.moderationReason ?? "No reason was given."}</p>
+                <p className="mt-2 text-red-700">
+                  Fix it, then set the status to Active to send it back for review.
+                </p>
+              </div>
+            )}
+            {reviewLocked ? (
+              <div role="note" className="col-span-full rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-700">
+                <p className="font-semibold text-neutral-900">
+                  {product?.status === "SUSPENDED" ? "Suspended by Corisio" : "Waiting for Corisio's review"}
+                </p>
+                <p className="mt-1">
+                  {product?.status === "SUSPENDED"
+                    ? (product.moderationReason ?? "This product is hidden from customers.")
+                    : "You can still edit details. It goes live once it's approved."}
+                </p>
+              </div>
+            ) : (
+              <SelectField
+                label="Product Status"
+                hint={
+                  product?.status === "REJECTED"
+                    ? "Choose Active to resubmit this product for review."
+                    : "Active products are visible and available for purchase."
+                }
+                value={status}
+                onChange={(v) => setStatus(v as StoreSelectableProductStatus)}
+                options={STATUS_OPTIONS}
+                placeholder="Select the product status"
+              />
+            )}
             <TagsField
               label="Product Tags"
               hint="Add keywords to improve search filtering and automated store rules."

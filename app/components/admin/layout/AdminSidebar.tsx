@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { adminNav, isNavActive, type AdminNavItem } from "@/app/config/admin";
+import { isNavActive, storeNav, type AdminNavConfig, type AdminNavItem } from "@/app/config/admin";
 import { siteConfig } from "@/app/config/site";
 import AdminIcon from "./AdminIcon";
 import useAdminSignOut from "./useAdminSignOut";
@@ -90,14 +90,16 @@ export default function AdminSidebar({
   collapsed,
   open,
   onClose,
+  nav = storeNav,
 }: {
+  nav?: AdminNavConfig;
   collapsed: boolean;
   /** Mobile drawer state */
   open: boolean;
   onClose: () => void;
 }) {
   const pathname = usePathname();
-  const { signOut, loading } = useAdminSignOut();
+  const { signOut, loading } = useAdminSignOut(nav.signInPath);
 
   return (
     <aside
@@ -128,25 +130,28 @@ export default function AdminSidebar({
       </div>
 
       <nav className="min-h-0 flex-1 overflow-y-auto px-8 pb-4 pt-3 lg:pt-10 lg:group-data-[collapsed=true]/side:px-4">
-        <SectionLabel>Core Services</SectionLabel>
-        <ul className="space-y-1">
-          {adminNav.core.map((item) => (
-            <li key={item.href}>
-              <NavLink
-                item={item}
-                active={isNavActive(pathname, item.href)}
-                onNavigate={onClose}
-              />
-            </li>
-          ))}
-        </ul>
-
+        {nav.sections.map((section, i) => (
+          <div key={section.label} className={i > 0 ? "mt-6" : undefined}>
+            <SectionLabel>{section.label}</SectionLabel>
+            <ul className="space-y-1">
+              {section.items.map((item) => (
+                <li key={item.href}>
+                  <NavLink
+                    item={item}
+                    active={isNavActive(pathname, item.href, nav.home)}
+                    onNavigate={onClose}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
 
       <div className="shrink-0 space-y-1 px-8 pb-8 pt-2 lg:group-data-[collapsed=true]/side:px-4">
         <NavLink
-          item={adminNav.settings}
-          active={isNavActive(pathname, adminNav.settings.href)}
+          item={nav.settings}
+          active={isNavActive(pathname, nav.settings.href, nav.home)}
           onNavigate={onClose}
         />
 

@@ -1,7 +1,4 @@
-/**
- * Every backend path in one place.
- * These are best guesses: change them to match your NestJS controllers.
- */
+
 export const API_ROUTES = {
   auth: {
     login: "/auth/login",
@@ -11,20 +8,17 @@ export const API_ROUTES = {
     resetPassword: "/auth/reset-password",
   },
   stores: {
-    /** CreateStoreDto: the store setup step after a STORE_OWNER registers */
     create: "/auth/stores",
   },
   admin: {
     verifyInvite: "/admin/invitations/verify",
     acceptInvite: "/admin/invitations/accept",
   },
-  /** Public storefront catalog (home, shop, search, product detail pages). */
   catalog: {
     categories: "/catalog/categories",
     products: "/catalog/products",
     product: (slug: string) => `/catalog/products/${slug}`,
     related: (slug: string) => `/catalog/products/${slug}/related`,
-    /** Public stores for the map. Nearest first when the request carries X-User-Lat / X-User-Lng. */
     stores: "/catalog/stores",
     store: (slug: string) => `/catalog/stores/${slug}`,
   },
@@ -81,6 +75,43 @@ export const API_ROUTES = {
   adminOverview: {
     summary: "/admin/overview",
     topProducts: "/admin/overview/top-products",
+  },
+  superAdmin: {
+    overview: "/super-admin/overview",
+    users: "/super-admin/users",
+    user: (id: string) => `/super-admin/users/${id}`,
+    userStatus: (id: string) => `/super-admin/users/${id}/status`,
+    storeOwners: "/super-admin/store-owners",
+    storeOwner: (id: string) => `/super-admin/store-owners/${id}`,
+    storeOwnerStatus: (id: string) => `/super-admin/store-owners/${id}/status`,
+    stores: "/super-admin/stores",
+    store: (id: string) => `/super-admin/stores/${id}`,
+    storeApprove: (id: string) => `/super-admin/stores/${id}/approve`,
+    storeReject: (id: string) => `/super-admin/stores/${id}/reject`,
+    storeStatus: (id: string) => `/super-admin/stores/${id}/status`,
+    storeReviewDocument: (id: string, type: string) => `/super-admin/stores/${id}/verification/documents/${type}/review`,
+    storeRequestInfo: (id: string) => `/super-admin/stores/${id}/request-info`,
+    storeCommission: (id: string) => `/super-admin/stores/${id}/commission`,
+    payouts: "/super-admin/payouts",
+    payoutsSummary: "/super-admin/payouts/summary",
+    payout: (id: string) => `/super-admin/payouts/${id}`,
+    payoutApprove: (id: string) => `/super-admin/payouts/${id}/approve`,
+    payoutReject: (id: string) => `/super-admin/payouts/${id}/reject`,
+    payoutPaid: (id: string) => `/super-admin/payouts/${id}/mark-paid`,
+    payoutFailed: (id: string) => `/super-admin/payouts/${id}/mark-failed`,
+    products: "/super-admin/products",
+    productApprove: (id: string) => `/super-admin/products/${id}/approve`,
+    productReject: (id: string) => `/super-admin/products/${id}/reject`,
+    productStatus: (id: string) => `/super-admin/products/${id}/status`,
+    categories: "/super-admin/categories",
+    category: (id: string) => `/super-admin/categories/${id}`,
+    orders: "/super-admin/orders",
+    order: (id: string) => `/super-admin/orders/${id}`,
+    transactions: "/super-admin/transactions",
+    transaction: (id: string) => `/super-admin/transactions/${id}`,
+    transactionVerify: (id: string) => `/super-admin/transactions/${id}/verify`,
+    settings: "/super-admin/settings",
+    activityLogs: "/super-admin/activity-logs",
   },
   orders: {
     create: "/orders",

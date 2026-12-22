@@ -9,7 +9,7 @@ import { formatNaira } from "@/app/utils/product";
 import { getErrorMessage } from "@/redux/config/errors";
 import { useDeleteProductMutation } from "@/redux/slices/inventoryApi";
 import type { Product } from "@/redux/types";
-import { StockStatusPill } from "./StatusPill";
+import { ProductStatusPill } from "./StatusPill";
 import { ProductFormDialog } from "./ProductFormDialog";
 
 const COLUMNS = [
@@ -100,12 +100,29 @@ function ProductRow({ product }: { product: Product }) {
       </td>
       <td className="py-4 pr-4 w-40 text-sm text-neutral-500">{formatUpdatedAt(product.updatedAt)}</td>
       <td className="py-4 pr-4 w-40">
-        <StockStatusPill status={product.status} />
+        <ProductStatusPill status={product.status} />
+        {(product.status === "REJECTED" || product.status === "SUSPENDED") && product.moderationReason && (
+          <p
+            title={product.moderationReason}
+            className="mt-1.5 line-clamp-2 max-w-[11rem] text-xs leading-snug text-neutral-500"
+          >
+            {product.moderationReason}
+          </p>
+        )}
+        {product.status === "PENDING_REVIEW" && (
+          <p className="mt-1.5 max-w-[11rem] text-xs leading-snug text-neutral-500">
+            Not visible to customers until Corisio approves it.
+          </p>
+        )}
       </td>
       <td className="py-4">
         <ActionMenu
           items={[
-            { label: "Edit", onClick: handleEdit, icon: <AdminIcon name="edit" className="size-4" /> },
+            {
+              label: product.status === "REJECTED" ? "Fix and resubmit" : "Edit",
+              onClick: handleEdit,
+              icon: <AdminIcon name="edit" className="size-4" />,
+            },
             {
               label: "Delete",
               onClick: handleDelete,

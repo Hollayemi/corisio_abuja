@@ -27,7 +27,13 @@ import { CheckboxField } from "./AdminAuthFields";
 export default function AdminLoginForm({
   callbackUrl,
   initialError = "",
+  access,
 }: {
+  /**
+   * Overrides who may continue after signing in (the platform admin uses this).
+   * Without it, the store-owner dashboard rules apply.
+   */
+  access?: { allowed: (user: User) => boolean; denied: string; destination: string };
   /** Where to go after signing in (already checked to be inside /admin) */
   callbackUrl: string;
   initialError?: string;
@@ -49,6 +55,20 @@ export default function AdminLoginForm({
 
   /** Runs after either sign in method succeeds. */
   function handleSignedIn(user: User) {
+    if (access) {
+      if (!access.allowed(user)) {
+        logout();
+        setError(access.denied);
+        return;
+      }
+      notify.success(`Welcome, ${firstName(user.name)}`, {
+        message: `You're signed in. Taking you to ${access.destination}.`,
+      });
+      router.replace(callbackUrl);
+      router.refresh();
+      return;
+    }
+
     // A store owner who hasn't set up their store yet finishes that first
     const setup = postAuthPath(user);
     if (setup) {
