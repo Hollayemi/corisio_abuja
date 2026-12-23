@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
-import BusinessActions from "./BusinessActions";
+"use client";
 
-export const metadata: Metadata = {
-  title: "For business",
-  description:
-    "List your store on Corisio, get found by shoppers nearby, and manage orders, stock and promotions from one dashboard.",
-};
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import BusinessActions from "./BusinessActions";
 
 const container = "mx-auto w-full max-w-[1100px] px-4 sm:px-6";
 
@@ -92,11 +89,47 @@ const faqs = [
   },
 ];
 
+function StackSection({
+  children,
+  index,
+  className = "",
+  ariaLabelledBy,
+}: {
+  children: React.ReactNode;
+  index: number;
+  className?: string;
+  ariaLabelledBy?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [0, -24]);
+
+  return (
+    <motion.section
+      ref={ref}
+      aria-labelledby={ariaLabelledBy}
+      style={{
+        top: `${index * 26}px`,
+        zIndex: index + 1,
+        y,
+      }}
+      className={`sticky w-full ${className}`}
+    >
+      {children}
+    </motion.section>
+  );
+}
+
 export default function BusinessPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="bg-corisio-blue py-16 text-white sm:py-24">
+      <StackSection index={0} className="bg-corisio-blue py-16 text-white sm:py-24">
         <div className={container}>
           <p className="text-sm font-semibold uppercase tracking-wide text-corisio-yellow">
             Corisio for business
@@ -112,25 +145,27 @@ export default function BusinessPage() {
             <BusinessActions />
           </div>
         </div>
-      </section>
+      </StackSection>
 
       {/* Benefits */}
-      <section className={`${container} py-16 sm:py-20`} aria-labelledby="why">
-        <h2 id="why" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
-          Why list your store on <span className="text-corisio-yellow">Corisio</span>
-        </h2>
-        <ul className="mt-10 grid gap-6 sm:grid-cols-3">
-          {benefits.map((b) => (
-            <li key={b.title} className="rounded-2xl border border-neutral-200 bg-white p-6">
-              <h3 className="text-base font-semibold text-neutral-800">{b.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-500">{b.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <StackSection index={1} ariaLabelledBy="why" className="bg-white py-16 sm:py-20">
+        <div className={container}>
+          <h2 id="why" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
+            Why list your store on <span className="text-corisio-yellow">Corisio</span>
+          </h2>
+          <ul className="mt-10 grid gap-6 sm:grid-cols-3">
+            {benefits.map((b) => (
+              <li key={b.title} className="rounded-2xl border border-neutral-200 bg-white p-6">
+                <h3 className="text-base font-semibold text-neutral-800">{b.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-500">{b.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </StackSection>
 
       {/* Getting started */}
-      <section className="bg-[#f5f8ef] py-16 sm:py-20" aria-labelledby="start">
+      <StackSection index={2} ariaLabelledBy="start" className="bg-[#f5f8ef] py-16 sm:py-20">
         <div className={container}>
           <h2 id="start" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
             Get started in <span className="text-corisio-yellow">five steps</span>
@@ -149,28 +184,30 @@ export default function BusinessPage() {
             ))}
           </ol>
         </div>
-      </section>
+      </StackSection>
 
       {/* Dashboard tour */}
-      <section className={`${container} py-16 sm:py-20`} aria-labelledby="dashboard">
-        <h2 id="dashboard" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
-          Your dashboard, <span className="text-corisio-yellow">section by section</span>
-        </h2>
-        <p className="mt-3 max-w-xl text-sm text-neutral-500">
-          After you sign in you&apos;ll see a menu down the side. Here&apos;s what each part is for.
-        </p>
-        <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {dashboard.map((d) => (
-            <div key={d.name} className="rounded-xl border border-neutral-200 bg-white p-5">
-              <dt className="text-sm font-semibold text-corisio-blue">{d.name}</dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-neutral-500">{d.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <StackSection index={3} ariaLabelledBy="dashboard" className="bg-white py-16 sm:py-20">
+        <div className={container}>
+          <h2 id="dashboard" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
+            Your dashboard, <span className="text-corisio-yellow">section by section</span>
+          </h2>
+          <p className="mt-3 max-w-xl text-sm text-neutral-500">
+            After you sign in you&apos;ll see a menu down the side. Here&apos;s what each part is for.
+          </p>
+          <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {dashboard.map((d) => (
+              <div key={d.name} className="rounded-xl border border-neutral-200 bg-white p-5">
+                <dt className="text-sm font-semibold text-corisio-blue">{d.name}</dt>
+                <dd className="mt-1.5 text-sm leading-relaxed text-neutral-500">{d.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </StackSection>
 
       {/* Tips */}
-      <section className="bg-[#f5f8ef] py-16 sm:py-20" aria-labelledby="tips">
+      <StackSection index={4} ariaLabelledBy="tips" className="bg-[#f5f8ef] py-16 sm:py-20">
         <div className={container}>
           <h2 id="tips" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
             Tips to <span className="text-corisio-yellow">get more customers</span>
@@ -184,38 +221,42 @@ export default function BusinessPage() {
             ))}
           </ul>
         </div>
-      </section>
+      </StackSection>
 
       {/* FAQ */}
-      <section className={`${container} max-w-[800px] py-16 sm:py-20`} aria-labelledby="faq">
-        <h2 id="faq" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
-          Common questions
-        </h2>
-        <div className="mt-8 divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
-          {faqs.map((f) => (
-            <details key={f.q} className="group p-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-neutral-800 focus-visible:outline-2 focus-visible:outline-corisio-blue">
-                {f.q}
-                <span aria-hidden className="text-lg text-corisio-blue transition group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-500">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* Closing CTA */}
-      <section className={`${container} pb-16 sm:pb-20`}>
-        <div className="rounded-2xl bg-corisio-blue px-6 py-12 text-center text-white sm:px-12">
-          <h2 className="text-2xl font-bold sm:text-3xl">Ready to put your store on the map?</h2>
-          <p className="mx-auto mt-3 max-w-[460px] text-sm text-white/80">
-            Set up takes a few minutes. Your first customers could be right around the corner.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <BusinessActions />
+      <StackSection index={5} ariaLabelledBy="faq" className="bg-white py-16 sm:py-20">
+        <div className={`${container} max-w-[800px]`}>
+          <h2 id="faq" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
+            Common questions
+          </h2>
+          <div className="mt-8 divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
+            {faqs.map((f) => (
+              <details key={f.q} className="group p-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-neutral-800 focus-visible:outline-2 focus-visible:outline-corisio-blue">
+                  {f.q}
+                  <span aria-hidden className="text-lg text-corisio-blue transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-500">{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
-      </section>
+      </StackSection>
+
+      {/* Closing CTA */}
+      <StackSection index={6} className="bg-white pb-16 sm:pb-20">
+        <div className={container}>
+          <div className="rounded-2xl bg-corisio-blue px-6 py-12 text-center text-white sm:px-12">
+            <h2 className="text-2xl font-bold sm:text-3xl">Ready to put your store on the map?</h2>
+            <p className="mx-auto mt-3 max-w-[460px] text-sm text-white/80">
+              Set up takes a few minutes. Your first customers could be right around the corner.
+            </p>
+            <div className="mt-8 flex justify-center">
+              <BusinessActions />
+            </div>
+          </div>
+        </div>
+      </StackSection>
     </div>
   );
 }

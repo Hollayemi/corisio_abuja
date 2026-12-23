@@ -1,10 +1,8 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+"use client";
 
-export const metadata: Metadata = {
-  title: "About Corisio",
-  description: "Corisio helps you find essential products at stores near you — search, compare, and go.",
-};
+import Link from "next/link";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
 const container = "mx-auto w-full max-w-[1100px] px-4 sm:px-6";
 
@@ -35,10 +33,47 @@ function Steps({ items }: { items: { title: string; body: string }[] }) {
   );
 }
 
+/* Full-width sticky section; `container` lives INSIDE so the colored bg spans edge-to-edge */
+function StackSection({
+  children,
+  index,
+  className = "",
+  ariaLabelledBy,
+}: {
+  children: React.ReactNode;
+  index: number;
+  className?: string;
+  ariaLabelledBy?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [0, -24]);
+
+  return (
+    <motion.section
+      ref={ref}
+      aria-labelledby={ariaLabelledBy}
+      style={{
+        top: `${index * 116}px`,
+        zIndex: index + 1,
+        y,
+      }}
+      className={`sticky w-full ${className}`}
+    >
+      {children}
+    </motion.section>
+  );
+}
+
 export default function HowItWorksPage() {
   return (
     <div>
-      <section className="bg-corisio-blue py-16 text-white sm:py-24">
+      <StackSection index={0} className="bg-corisio-blue py-16 text-white sm:py-24">
         <div className={container}>
           <p className="text-sm font-semibold uppercase tracking-wide text-corisio-yellow">How Corisio works</p>
           <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
@@ -51,29 +86,41 @@ export default function HowItWorksPage() {
             Explore stores on the map
           </Link>
         </div>
-      </section>
+      </StackSection>
 
-      <section className={`${container} py-16 sm:py-20`} aria-labelledby="shoppers">
-        <h2 id="shoppers" className="text-2xl font-bold text-neutral-800 sm:text-3xl">For shoppers: <span className="text-corisio-yellow">four simple steps</span></h2>
-        <Steps items={shopperSteps} />
-      </section>
-
-      <section className="bg-[#f5f8ef] py-16 sm:py-20" aria-labelledby="stores">
+      <StackSection index={1} ariaLabelledBy="shoppers" className="bg-white py-16 sm:py-20">
         <div className={container}>
-          <h2 id="stores" className="text-2xl font-bold text-neutral-800 sm:text-3xl">For stores: <span className="text-corisio-yellow">be the one people find</span></h2>
-          <p className="mt-3 max-w-xl text-sm text-neutral-500">Corisio isn&apos;t another giant marketplace asking you to compete nationwide. It puts your shop in front of people who are nearby and looking for what you sell.</p>
-          <div className="mt-8"><ol className="grid gap-6 sm:grid-cols-3">
-            {storeSteps.map((s, i) => (
-              <li key={s.title} className="rounded-2xl bg-white p-6 shadow-sm">
-                <span className="flex size-10 items-center justify-center rounded-full bg-corisio-blue text-sm font-bold text-white">{i + 1}</span>
-                <h3 className="mt-4 text-base font-semibold text-neutral-800">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-500">{s.body}</p>
-              </li>
-            ))}
-          </ol></div>
-          <Link href="/business" className="mt-8 inline-block text-sm font-semibold text-corisio-blue hover:underline">List your store →</Link>
+          <h2 id="shoppers" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
+            For shoppers: <span className="text-corisio-yellow">four simple steps</span>
+          </h2>
+          <Steps items={shopperSteps} />
         </div>
-      </section>
+      </StackSection>
+
+      <StackSection index={2} ariaLabelledBy="stores" className="bg-[#f5f8ef] py-16 sm:py-20">
+        <div className={container}>
+          <h2 id="stores" className="text-2xl font-bold text-neutral-800 sm:text-3xl">
+            For stores: <span className="text-corisio-yellow">be the one people find</span>
+          </h2>
+          <p className="mt-3 max-w-xl text-sm text-neutral-500">
+            Corisio isn&apos;t another giant marketplace asking you to compete nationwide. It puts your shop in front of people who are nearby and looking for what you sell.
+          </p>
+          <div className="mt-8">
+            <ol className="grid gap-6 sm:grid-cols-3">
+              {storeSteps.map((s, i) => (
+                <li key={s.title} className="rounded-2xl bg-white p-6 shadow-sm">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-corisio-blue text-sm font-bold text-white">{i + 1}</span>
+                  <h3 className="mt-4 text-base font-semibold text-neutral-800">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-500">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <Link href="/business" className="mt-8 inline-block text-sm font-semibold text-corisio-blue hover:underline">
+            List your store →
+          </Link>
+        </div>
+      </StackSection>
     </div>
   );
 }

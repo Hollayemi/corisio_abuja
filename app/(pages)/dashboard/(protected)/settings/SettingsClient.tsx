@@ -39,7 +39,7 @@ export default function SettingsClient({ initialTab }: SettingsClientProps) {
           {tab === "profile" && (
             <>
               <ProfileTab />
-              <StoreProfileSection />
+              {/* <StoreProfileSexction /> */}
             </>
           )}
           {tab === "security" && <SecurityTab />}

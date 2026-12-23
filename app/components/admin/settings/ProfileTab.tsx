@@ -265,7 +265,7 @@ function ProfileForm({ profile, roles }: { profile: AdminProfile; roles: AdminSe
               <button
                 type="button"
                 onClick={handleSave}
-                disabled={!dirty || !valid || saving}
+                // disabled={!dirty || !valid || saving}
                 className="h-12 rounded-xl bg-corisio-500 px-6 text-sm font-medium text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save changes"}

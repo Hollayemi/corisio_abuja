@@ -10,21 +10,21 @@ import HeroSearch from "./HeroSearch";
 
 const SLIDES = [
   {
-    src: "/images/hero1.webp",
+    src: "/images/hero3.webp",
     eyebrow: "Everything nearby, in one place",
     title: ["Find what you need,", "right around the corner."],
     body:
       "Corisio connects you to trusted local stores so you can discover everyday essentials close to home — without the guesswork or the wait.",
   },
   {
-    src: "/images/hero2.webp",
+    src: "/images/hero4.webp",
     eyebrow: "Local stores, made discoverable",
     title: ["The shops you know,", "now easy to find."],
     body:
       "Search a product, see which nearby stores have it, compare prices, and get directions in a single tap.",
   },
   {
-    src: "/images/hero.webp",
+    src: "/images/hero1.webp",
     eyebrow: "Built for your neighbourhood",
     title: ["Your community,", "closer than ever."],
     body:
