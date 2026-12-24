@@ -1,0 +1,41 @@
+export type DispatchView = "to_assign" | "assigned" | "out" | "delivered";
+
+export type DispatchPlace = {
+  name: string;
+  phone: string;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+};
+
+export type DispatchOrder = {
+  id: string;
+  orderNumber: string;
+  status: "pending" | "processing" | "out_for_delivery" | "delivered";
+  readyForPickup: boolean;
+  placedAt: string;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
+  store: DispatchPlace;
+  receiver: DispatchPlace;
+  items: { name: string; quantity: number }[];
+  rider: { id: string; name: string; phone: string | null } | null;
+  failureReason: string | null;
+  codeLocked: boolean;
+};
+
+export type DispatchBoard = { orders: DispatchOrder[]; counts: Record<DispatchView, number> };
+
+export type Rider = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  vehicle: string | null;
+  isActive: boolean;
+  openDeliveries: number;
+};
+
+export type Dispatcher = { id: string; name: string; email: string; phone: string | null; isActive: boolean };
+
+export type NewStaff = { name: string; email: string; phone: string; password: string; vehicle?: string };

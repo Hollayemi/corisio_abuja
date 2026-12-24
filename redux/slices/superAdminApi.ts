@@ -4,6 +4,7 @@ import type {
   Paginated,
   SAActivityLog,
   SAPayout,
+  SARefund,
   SAPayoutSummary,
   SAStoreOwnerDetail,
   SACategory,
@@ -114,6 +115,20 @@ export const superAdminApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, { id }) => [{ type: "SA_Store", id }, "SA_Activity"],
     }),
 
+    /* Refunds */
+    listSARefunds: b.query<List<SARefund>, SAListParams | void>({
+      query: (params) => ({ url: R.refunds, params: params ?? undefined }),
+      providesTags: ["SA_Refund"],
+    }),
+    approveSARefund: b.mutation<ApiSuccess<SARefund>, { id: string }>({
+      query: ({ id }) => ({ url: R.refundApprove(id), method: "POST" }),
+      invalidatesTags: ["SA_Refund", "SA_Transaction", "SA_Activity"],
+    }),
+    rejectSARefund: b.mutation<ApiSuccess<SARefund>, SAReasonRequest>({
+      query: ({ id, ...data }) => ({ url: R.refundReject(id), method: "POST", data }),
+      invalidatesTags: ["SA_Refund", "SA_Activity"],
+    }),
+
     /* Payouts */
     getSAPayoutSummary: b.query<ApiSuccess<SAPayoutSummary>, void>({
       query: () => ({ url: R.payoutsSummary }),
@@ -216,6 +231,9 @@ export const {
   useReviewSAStoreDocumentMutation,
   useRequestSAStoreInfoMutation,
   useSetSAStoreCommissionMutation,
+  useListSARefundsQuery,
+  useApproveSARefundMutation,
+  useRejectSARefundMutation,
   useGetSAPayoutSummaryQuery,
   useListSAPayoutsQuery,
   useGetSAPayoutQuery,

@@ -1,7 +1,10 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readPendingCheckouts, removePendingCheckout } from "@/app/utils/pendingCheckout";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { removeItem, setQuantity } from "@/redux/slices/cartSlice";
 import {
   useGetOrderQuery,
   useListOrdersQuery,
@@ -54,6 +57,24 @@ export default function OrdersClient({
     const expectedTab = tabForStatus(selectedOrder.status);
     if (expectedTab !== tab) setTab(expectedTab);
   }
+
+  const dispatch = useAppDispatch();
+  const cartHydrated = useAppSelector((s) => s.cart.hydrated);
+  const cartItems = useAppSelector((s) => s.cart.items);
+
+  // Back from a successful payment: take what was bought out of the cart, once.
+  useEffect(() => {
+    if (!cartHydrated || !selectedOrder?.paid) return;
+    const pending = readPendingCheckouts().find((c) => c.orderId === selectedOrder.id);
+    if (!pending) return;
+    removePendingCheckout(pending.orderId);
+    for (const bought of pending.items) {
+      const item = cartItems.find((i) => i.key === bought.key);
+      if (!item) continue;
+      if (item.quantity <= bought.quantity) dispatch(removeItem(item.key));
+      else dispatch(setQuantity({ key: item.key, quantity: item.quantity - bought.quantity }));
+    }
+  }, [cartHydrated, cartItems, selectedOrder, dispatch]);
 
   function syncUrl(nextTab: OrdersTab, nextOrderId?: string) {
     const params = new URLSearchParams();

@@ -319,3 +319,21 @@ export type SAActivityLog = {
   requestId: string | null;
   createdAt: string;
 };
+
+export type SARefund = {
+  id: string;
+  orderId: string;
+  orderReference: string;
+  storeName: string;
+  customerName: string;
+  customerEmail: string;
+  paymentReference: string;
+  amount: number;
+  status: "requested" | "processing" | "processed" | "failed" | "rejected";
+  reason: string;
+  note: string | null;
+  failureReason: string | null;
+  reviewedBy: string | null;
+  createdAt: string;
+  processedAt: string | null;
+};

@@ -8,6 +8,7 @@ import type { OrderDetail as OrderDetailData } from "@/redux/types";
 import { formatOrderDateTime, formatOrderId, getUnitLabel } from "@/app/utils/order";
 import StatusBadge from "./StatusBadge";
 import TrackTimeline from "./TrackTimeline";
+import OrderNotices from "./OrderNotices";
 
 function CopyOrderId({ order }: { order: OrderDetailData }) {
   const [copied, setCopied] = useState(false);
@@ -90,6 +91,8 @@ export default function OrderDetail({
           <StatusBadge status={order.status} className="text-sm font-semibold" />
         </InfoCell>
       </div>
+
+      <OrderNotices order={order} />
 
       {/* Items */}
       <ul className="mt-6 flex flex-col gap-5">
