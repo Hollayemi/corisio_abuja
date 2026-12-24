@@ -82,7 +82,7 @@ export default function Hero() {
               fill
               priority={index === 0}
               sizes="100vw"
-              className="object-cover object-right"
+              className="object-cover object-left-top"
             />
           </motion.div>
         </AnimatePresence>
