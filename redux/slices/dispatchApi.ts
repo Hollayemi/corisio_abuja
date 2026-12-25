@@ -1,5 +1,5 @@
 import type { ApiSuccess } from "../types/api";
-import type { DispatchBoard, DispatchOrder, Dispatcher, DispatchView, NewStaff, Rider } from "../types/dispatch";
+import type { DispatchBoard, DispatchOrder, DispatchOverview, DispatchView, NewStaff, Rider } from "../types/dispatch";
 import baseApi from "./baseApi";
 
 type Order = ApiSuccess<DispatchOrder>;
@@ -42,17 +42,9 @@ export const dispatchApi = baseApi.injectEndpoints({
       query: ({ id, isActive }) => ({ url: `/dispatch/riders/${id}`, method: "PATCH", data: { isActive } }),
       invalidatesTags: ["Riders", "Dispatch"],
     }),
-    createDispatcher: b.mutation<ApiSuccess<{ id: string }>, Omit<NewStaff, "vehicle">>({
-      query: (data) => ({ url: "/dispatch/dispatchers", method: "POST", data }),
-      invalidatesTags: ["Riders"],
-    }),
-    listDispatchers: b.query<ApiSuccess<Dispatcher[]>, void>({
-      query: () => ({ url: "/dispatch/dispatchers" }),
-      providesTags: ["Riders"],
-    }),
-    setDispatcherActive: b.mutation<ApiSuccess<Dispatcher[]>, { id: string; isActive: boolean }>({
-      query: ({ id, isActive }) => ({ url: `/dispatch/dispatchers/${id}`, method: "PATCH", data: { isActive } }),
-      invalidatesTags: ["Riders"],
+    getDispatchOverview: b.query<ApiSuccess<DispatchOverview>, void>({
+      query: () => ({ url: "/dispatch/overview" }),
+      providesTags: ["Dispatch"],
     }),
     getRiderOrders: b.query<ApiSuccess<DispatchOrder[]>, void>({
       query: () => ({ url: "/dispatch/rider/orders" }),
@@ -75,9 +67,7 @@ export const {
   useListRidersQuery,
   useCreateRiderMutation,
   useSetRiderActiveMutation,
-  useCreateDispatcherMutation,
-  useListDispatchersQuery,
-  useSetDispatcherActiveMutation,
+  useGetDispatchOverviewQuery,
   useGetRiderOrdersQuery,
   useRiderActionMutation,
 } = dispatchApi;

@@ -44,6 +44,8 @@ export const PERMISSIONS = {
   settingsView: "settings.view",
   settingsManage: "settings.manage",
   auditView: "audit.view",
+  dispatchView: "dispatch.view",
+  dispatchManage: "dispatch.manage",
 } as const;
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 

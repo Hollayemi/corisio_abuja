@@ -36,6 +36,6 @@ export type Rider = {
   openDeliveries: number;
 };
 
-export type Dispatcher = { id: string; name: string; email: string; phone: string | null; isActive: boolean };
+export type DispatchOverview = { toAssign: number; assigned: number; out: number; deliveredToday: number; activeRiders: number };
 
 export type NewStaff = { name: string; email: string; phone: string; password: string; vehicle?: string };

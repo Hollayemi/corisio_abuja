@@ -18,9 +18,10 @@ function SettingsForm({ initial }: { initial: SASettings }) {
 
   const commissionOk = Number.isFinite(form.commissionPercent) && form.commissionPercent >= 0 && form.commissionPercent <= 100;
   const minOk = minWithdrawal === "" || (Number(minWithdrawal) >= 0 && Number.isFinite(Number(minWithdrawal)));
+  const cutOk = Number.isFinite(form.dispatchCommissionPercent) && form.dispatchCommissionPercent >= 0 && form.dispatchCommissionPercent <= 100;
   const methodsOk = form.fulfilmentMethods.length > 0;
   const dirty = JSON.stringify(form) !== JSON.stringify(initial) || (minWithdrawal || "") !== (initial.minWithdrawal?.toString() ?? "");
-  const valid = commissionOk && minOk && methodsOk;
+  const valid = commissionOk && cutOk && minOk && methodsOk;
 
   function toggleMethod(m: "pickup" | "delivery") {
     setForm((f) => ({ ...f, fulfilmentMethods: f.fulfilmentMethods.includes(m) ? f.fulfilmentMethods.filter((x) => x !== m) : [...f.fulfilmentMethods, m] }));
@@ -46,6 +47,11 @@ function SettingsForm({ initial }: { initial: SASettings }) {
         <label className="block text-sm font-medium">Commission (%)
           <input type="number" step="0.01" min={0} max={100} value={Number.isNaN(form.commissionPercent) ? "" : form.commissionPercent} onChange={(e) => setForm({ ...form, commissionPercent: e.target.valueAsNumber })} aria-invalid={!commissionOk} className={input} />
           <span className="mt-1 block text-xs font-normal text-neutral-500">{commissionOk ? "Applies to new orders only." : "Enter a number from 0 to 100."}</span>
+        </label>
+
+        <label className="block text-sm font-medium">Dispatch commission (%)
+          <input type="number" step="0.01" min={0} max={100} value={Number.isNaN(form.dispatchCommissionPercent) ? "" : form.dispatchCommissionPercent} onChange={(e) => setForm({ ...form, dispatchCommissionPercent: e.target.valueAsNumber })} aria-invalid={!cutOk} className={input} />
+          <span className="mt-1 block text-xs font-normal text-neutral-500">{cutOk ? "Corisio's cut of each delivery fee. 0 pays the dispatch company the full fee. New orders only." : "Enter a number from 0 to 100."}</span>
         </label>
 
         <label className="block text-sm font-medium">Product publishing

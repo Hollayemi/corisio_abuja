@@ -17,6 +17,7 @@ export default function AdminHeader({
   homeHref = "/dashboard",
   settingsHref,
   signInPath,
+  hideSearch,
 }: {
   user: AdminUser;
   collapsed: boolean;
@@ -24,7 +25,8 @@ export default function AdminHeader({
   onToggleCollapsed: () => void;
   onOpenMenu: () => void;
   homeHref?: string;
-  settingsHref?: string;
+  settingsHref?: string | null;
+  hideSearch?: boolean;
   signInPath?: string;
 }) {
   function handleSearch(e: FormEvent<HTMLFormElement>) {
@@ -72,25 +74,27 @@ export default function AdminHeader({
         </button>
       </div>
 
-      <form
-        role="search"
-        onSubmit={handleSearch}
-        className="relative ml-2 hidden max-w-[487px] flex-1 md:block lg:ml-9"
-      >
-        <label htmlFor="admin-search" className="sr-only">
-          Search for products, customers
-        </label>
-        <AdminIcon
-          name="search"
-          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-neutral-500"
-        />
-        <input
-          id="admin-search"
-          type="search"
-          placeholder="Search for products, customers..."
-          className="h-[42px] w-full rounded-xl border border-neutral-200 bg-white pl-11 pr-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-corisio-blue focus:outline-none focus:ring-2 focus:ring-corisio-blue/30"
-        />
-      </form>
+      {!hideSearch && (
+        <form
+          role="search"
+          onSubmit={handleSearch}
+          className="relative ml-2 hidden max-w-[487px] flex-1 md:block lg:ml-9"
+        >
+          <label htmlFor="admin-search" className="sr-only">
+            Search for products, customers
+          </label>
+          <AdminIcon
+            name="search"
+            className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-neutral-500"
+          />
+          <input
+            id="admin-search"
+            type="search"
+            placeholder="Search for products, customers..."
+            className="h-[42px] w-full rounded-xl border border-neutral-200 bg-white pl-11 pr-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-corisio-blue focus:outline-none focus:ring-2 focus:ring-corisio-blue/30"
+          />
+        </form>
+      )}
 
       <div className="ml-auto flex items-center gap-4 sm:gap-7 lg:pr-9">
         <button

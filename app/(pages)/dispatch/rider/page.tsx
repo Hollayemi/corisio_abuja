@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import DispatchHeader from "@/app/components/dispatch/DispatchHeader";
+import AdminShell from "@/app/components/admin/layout/AdminShell";
+import { riderNav } from "@/app/config/dispatch";
 import { DISPATCH_AUTH_PATH, isRider } from "@/lib/auth/dispatch";
 import { getServerUser } from "@/lib/auth/server";
 import RiderClient from "./RiderClient";
@@ -12,11 +13,10 @@ export default async function Page() {
   if (!user || !isRider(user)) redirect(DISPATCH_AUTH_PATH);
 
   return (
-    <div className="min-h-dvh bg-[#f4f7fc]">
-      <DispatchHeader name={user.name} />
-      <main className="mx-auto max-w-2xl px-4 py-6">
+    <AdminShell nav={riderNav} user={{ name: user.name, email: user.email, role: "Rider", image: user.avatarUrl }}>
+      <div className="mx-auto max-w-2xl">
         <RiderClient />
-      </main>
-    </div>
+      </div>
+    </AdminShell>
   );
 }

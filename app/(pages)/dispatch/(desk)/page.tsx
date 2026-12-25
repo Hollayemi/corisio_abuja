@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import BoardClient from "./BoardClient";
+import { getServerUser } from "@/lib/auth/server";
+import OverviewClient from "./OverviewClient";
 
 export const metadata: Metadata = { title: "Dispatch" };
 
-export default function Page() {
-  return <BoardClient />;
+export default async function Page() {
+  const user = await getServerUser();
+  return <OverviewClient isOwner={!!user?.dispatchOwner} />;
 }

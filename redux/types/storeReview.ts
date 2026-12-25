@@ -107,6 +107,8 @@ export type EarningLine = {
   orderNumber: string;
   date: string;
   orderTotal: number;
+  /** Store lines only: what the dispatch company was paid for this order. */
+  deliveryFee?: number | null;
   commissionPercent: number | null;
   commission: number | null;
   net: number | null;

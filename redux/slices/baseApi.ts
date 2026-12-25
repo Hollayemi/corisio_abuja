@@ -25,6 +25,7 @@ const baseApi = createApi({
     "BankAccount",
     "SA_Payout",
     "SA_Refund",
+      "SA_Dispatch",
     "Dispatch",
     "Riders",
     "SA_Verification",

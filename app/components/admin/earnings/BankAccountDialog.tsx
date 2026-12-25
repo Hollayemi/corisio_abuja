@@ -71,7 +71,7 @@ export function BankAccountDialog({
   return (
     <div className="p-6">
       <h2 className="text-lg font-semibold text-neutral-900">{current ? "Change bank account" : "Add a bank account"}</h2>
-      <p className="mt-1 text-sm text-neutral-500">Corisio sends your withdrawals here. It must be in the name of your business or the store owner.</p>
+      <p className="mt-1 text-sm text-neutral-500">Corisio sends your withdrawals here. It must be in the name of your business or its owner.</p>
 
       <label htmlFor="bank" className="mt-6 block text-sm font-medium text-neutral-900">
         Bank

@@ -56,6 +56,8 @@ export type User = {
    * platform staff; see lib/auth/superAdmin.ts. The backend enforces them.
    */
   permissions?: string[];
+  /** Dispatch accounts only: may see and withdraw the company's earnings. */
+  dispatchOwner?: boolean;
 };
 
 /** RegisterDto */
