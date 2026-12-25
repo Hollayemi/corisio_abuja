@@ -150,10 +150,10 @@ export default function OrdersClient({
                 order={selectedOrder}
                 onSubmitRating={handleSubmitRating}
                 isRating={isRating}
-                onCancelled={() => {
-                  setTab("cancelled");
-                  syncUrl("cancelled", selectedOrder.id);
-                }}
+                // onCancelled={() => {
+                //   setTab("cancelled");
+                //   syncUrl("cancelled", selectedOrder.id);
+                // }}
               />
             )}
           </>

@@ -65,6 +65,7 @@ export const API_ROUTES = {
     detail: (id: string) => `/admin/orders/${id}`,
     status: (id: string) => `/admin/orders/${id}/status`,
     cancel: (id: string) => `/admin/orders/${id}/cancel`,
+    verifyPickup: (id: string) => `/admin/orders/${id}/verify-pickup`,
   },
   adminCustomers: {
     stats: "/admin/customers/stats",
@@ -97,8 +98,7 @@ export const API_ROUTES = {
     refundReject: (id: string) => `/super-admin/refunds/${id}/reject`,
     dispatchAccounts: "/super-admin/dispatch/accounts",
     dispatchAccount: (id: string) => `/super-admin/dispatch/accounts/${id}`,
-    dispatchCompanies: "/super-admin/dispatch/companies",
-    dispatchCompany: (id: string) => `/super-admin/dispatch/companies/${id}`,
+    dispatchBalances: "/super-admin/dispatch/balances",
     dispatchPayouts: "/super-admin/dispatch/payouts",
     dispatchPayoutsSummary: "/super-admin/dispatch/payouts/summary",
     dispatchPayout: (id: string) => `/super-admin/dispatch/payouts/${id}`,
@@ -134,6 +134,7 @@ export const API_ROUTES = {
     returnEligibility: (id: string) => `/orders/${id}/return/eligibility`,
     requestReturn: (id: string) => `/orders/${id}/return`,
     reorder: (id: string) => `/orders/${id}/reorder`,
+    picker: (id: string) => `/orders/${id}/picker`,
   },
 
   users: {
@@ -143,6 +144,8 @@ export const API_ROUTES = {
     password: "/users/me/password",
     addresses: "/users/me/addresses",
     address: (id: string) => `/users/me/addresses/${id}`,
+    pickers: "/users/me/pickers",
+    picker: (id: string) => `/users/me/pickers/${id}`,
   },
 
 } as const;

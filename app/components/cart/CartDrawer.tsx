@@ -24,6 +24,7 @@ import {
 } from "@/redux/slices/cartApi";
 import { MAX_QUANTITY } from "@/redux/slices/cartSlice";
 import { useListAddressesQuery } from "@/redux/slices/usersApi";
+import { useListPickersQuery } from "@/redux/slices/pickersApi";
 import { type CartItem, type PromoInfo, type StoreCartGroup } from "@/redux/types";
 import { DELIVERY_METHODS } from "@/redux/types/checkout";
 import type { Address } from "@/redux/types/users";
@@ -240,6 +241,7 @@ function StoreSection({
   validateShared: () => boolean;
 }) {
   const cart = useCart();
+  const { closeDialog } = useDialog();
   const { isAuthenticated } = useAuth();
   const [placeOrder] = usePlaceOrderMutation();
   const [validateCart] = useValidateCartMutation();
@@ -259,6 +261,12 @@ function StoreSection({
   const [submitError, setSubmitError] = useState("");
 
   const method = deliveryMethods.find((m) => m.id === group.deliveryMethod);
+
+  // Chosen per store, and only for pickup
+  const isPickup = group.deliveryMethod.toUpperCase() === "PICKUP";
+  const [pickerId, setPickerId] = useState("");
+  const { data: pickersData } = useListPickersQuery(undefined, { skip: !isPickup || !isAuthenticated });
+  const pickers = pickersData?.data ?? [];
   const percentOff = group.promo?.percentOff ?? 0;
   const discount = Math.round((group.itemsTotal * percentOff) / 100);
   const deliveryFee = method?.fee ?? 0;
@@ -314,6 +322,8 @@ function StoreSection({
         phone: cart.phone.trim(),
         deliveryMethod: group.deliveryMethod.toUpperCase(),
         promoCode: group.promo?.code,
+        // Ignore a picker that has since been removed
+        pickerId: isPickup && pickers.some((p: { id: string }) => p.id === pickerId) ? pickerId : undefined,
       }).unwrap();
 
       // Nothing leaves the cart until the payment is confirmed
@@ -412,6 +422,30 @@ function StoreSection({
               )}
             </div>
 
+            {isPickup && isAuthenticated && (
+              <div>
+                <label htmlFor={`${methodId}-picker`} className={labelClass}>
+                  Who will pick up?
+                </label>
+                <select
+                  id={`${methodId}-picker`}
+                  value={pickerId}
+                  onChange={(e) => setPickerId(e.target.value)}
+                  className={`${fieldClass} mt-3`}
+                >
+                  <option value="">I will collect it myself</option>
+                  {pickers.map((p: { id: string; name: string }) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+                <Link href="/account?tab=pickers" onClick={closeDialog} className="mt-2 inline-block text-sm text-corisio-blue hover:underline">
+                  + Add a picker
+                </Link>
+              </div>
+            )}
+
             {/* Totals for this store */}
             <dl className="space-y-3 text-xs text-neutral-600">
               <TotalRow label="Items Total" value={formatNaira(group.itemsTotal)} />
@@ -473,9 +507,13 @@ function CartRow({ item }: { item: CartItem }) {
       </button>
 
       <div className="relative size-14 shrink-0">
-        {item.image && (
-          <Image src={item.image} alt="" fill sizes="56px" className="object-contain" />
-        )}
+        <Image
+          src={item.image}
+          alt=""
+          fill
+          sizes="56px"
+          className="object-contain"
+        />
       </div>
 
       <div className="min-w-0 flex-1">

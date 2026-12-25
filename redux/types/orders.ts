@@ -77,9 +77,6 @@ export type OrderDetail = {
   deliveryFee: number;
   total: number;
   timeline: TrackStep[];
-  /** True until the store starts packing. */
-  canCancel: boolean;
-  cancelReason: string | null;
   rating: OrderRating | null;
 
   return: ReturnEligibility
@@ -91,6 +88,9 @@ export type OrderDetail = {
   paymentUrl: string | null;
   /** The customer gives this to the rider. Delivery orders only, until delivered. */
   deliveryCode: string | null;
+  picker: { id: string | null; name: string; phone: string } | null;
+  /** One-time code the picker gives the store. Paid, uncollected orders only. */
+  pickupCode: string | null;
   refundStatus: "requested" | "processing" | "processed" | "failed" | "rejected" | null;
 };
 
@@ -165,15 +165,4 @@ export type ReorderResponse = {
   /** How many line items were added to the cart (some may be out of stock). */
   cartItemsAdded: number;
   unavailableItemIds: string[];
-  store: { id: string; name: string; slug: string; logo: string | null };
-  /** What to put in the cart, at today's prices. */
-  items: {
-    productId: string;
-    slug: string;
-    name: string;
-    image: string;
-    price: number;
-    quantity: number;
-    variant?: string;
-  }[];
 };

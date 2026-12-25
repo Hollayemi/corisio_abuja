@@ -12,6 +12,7 @@ import { CancelOrderForm } from "./CancelOrderForm";
 import { formatOrderDateTime } from "./formatters";
 import { OrderStatusGroupPill, PaymentStatusPill } from "./OrderStatusPill";
 import { OrderTimeline } from "./OrderTimeline";
+import { PickerVerification } from "./PickerVerification";
 import { UpdateOrderStatusForm } from "./UpdateOrderStatusForm";
 
 /**
@@ -167,6 +168,8 @@ function OrderBody({ order }: { order: AdminOrderDetail }) {
           <p className="mt-0.5 text-red-600">{order.cancellation.reason}</p>
         </div>
       )}
+
+      <PickerVerification order={order} />
 
       <Section title="Customer">
         <dl className="mt-4 space-y-3 text-sm">

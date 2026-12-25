@@ -74,6 +74,21 @@ export const adminOrdersApi = baseApi.injectEndpoints({
       ],
     }),
 
+    /** Completes a pickup order with the picker's one-time code. */
+    verifyPickup: builder.mutation<ApiSuccess<AdminOrderDetail>, { id: string; code: string }>({
+      query: ({ id, code }) => ({
+        url: API_ROUTES.adminOrders.verifyPickup(id),
+        method: "POST",
+        data: { code },
+      }),
+      // Also after a wrong code, so the drawer stays current.
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "AdminOrder", id },
+        { type: "AdminOrder", id: "LIST" },
+        "AdminOrderStats",
+      ],
+    }),
+
     /** "Cancel Order": a reason is required so the timeline has an audit trail. */
     cancelAdminOrder: builder.mutation<ApiSuccess<AdminOrderDetail>, CancelAdminOrderRequest>({
       query: ({ id, ...body }) => ({
@@ -96,4 +111,5 @@ export const {
   useGetAdminOrderQuery,
   useUpdateAdminOrderStatusMutation,
   useCancelAdminOrderMutation,
+  useVerifyPickupMutation,
 } = adminOrdersApi;

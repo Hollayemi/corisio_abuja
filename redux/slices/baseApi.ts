@@ -30,6 +30,7 @@ const baseApi = createApi({
     "Riders",
     "SA_Verification",
     "Addresses",
+    "Pickers",
     "Promotion",
     "PromotionStats",
     "AdminOrder",

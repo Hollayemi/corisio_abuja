@@ -1,11 +1,4 @@
-/**
- * Static config for /account ("Account & Settings"). Profile and address
- * data itself comes from redux/slices/usersApi.ts (GET /users/me, GET
- * /users/me/addresses) — nothing here is user data, just UI scaffolding
- * that has no backend equivalent (the state list, the sidebar's labels).
- */
 
-/** Nigerian states — the "Region" select on the address form. */
 export const NIGERIAN_STATES = [
   "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue",
   "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu",
@@ -15,10 +8,11 @@ export const NIGERIAN_STATES = [
   "Federal Capital Territory",
 ] as const;
 
-export type AccountTab = "personal" | "address" | "support";
+export type AccountTab = "personal" | "address" | "pickers" | "support";
 
 export const ACCOUNT_NAV: { id: AccountTab; label: string }[] = [
   { id: "personal", label: "Personal Information" },
   { id: "address", label: "Manage Address" },
+  { id: "pickers", label: "My Pickers" },
   { id: "support", label: "Support & Help" },
 ];
