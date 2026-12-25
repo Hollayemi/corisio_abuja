@@ -20,6 +20,7 @@ import { useListPublicStoresQuery } from "@/redux/slices/publicStoresApi";
 import type { PublicStore, PublicStoreLocation } from "@/redux/types";
 
 import type { MapView } from "./StoreMap";
+import { LocateIcon, MapPin } from "lucide-react";
 
 const StoreMap = dynamic(() => import("./StoreMap"), {
   ssr: false,
@@ -88,7 +89,7 @@ function Briefing({ item, onClose }: { item: Item; onClose: () => void }) {
           {store.rating != null && <span className="rounded-full bg-corisio-yellow/15 px-2.5 py-0.5 font-medium text-neutral-700"><Rating store={store} /></span>}
           <span className="rounded-full bg-corisio-blue/10 px-2.5 py-0.5 font-medium text-corisio-blue">{formatKm(km)}</span>
         </div>
-        <p className="mt-3 text-sm text-neutral-600">📍 {store.locations.length > 1 ? `${loc.label}: ` : ""}{loc.address}</p>
+        <p className="mt-3 text-sm text-neutral-600 flex items-center"><MapPin className="size-3" /> {store.locations.length > 1 ? `${loc.label}: ` : ""}{loc.address}</p>
         {store.locations.length > 1 && <p className="mt-1 text-xs text-neutral-400">{store.locations.length} locations · see them all on the store page</p>}
         {store.topProducts.length > 0 && (
           <>

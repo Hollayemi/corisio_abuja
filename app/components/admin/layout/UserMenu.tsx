@@ -46,7 +46,8 @@ export default function UserMenu({
   signInPath,
 }: {
   user: AdminUser;
-  settingsHref?: string;
+  /** null hides the Settings link. */
+  settingsHref?: string | null;
   signInPath?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -113,15 +114,17 @@ export default function UserMenu({
           </div>
           <hr className="mb-1 border-neutral-100" />
 
-          <Link
-            href={settingsHref}
-            role="menuitem"
-            onClick={() => setOpen(false)}
-            className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-neutral-700 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-corisio-blue"
-          >
-            <AdminIcon name="settings" className="size-[18px]" />
-            Settings
-          </Link>
+          {settingsHref && (
+            <Link
+              href={settingsHref}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-neutral-700 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-corisio-blue"
+            >
+              <AdminIcon name="settings" className="size-[18px]" />
+              Settings
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

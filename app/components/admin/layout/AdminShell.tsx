@@ -59,7 +59,8 @@ export default function AdminShell({
         onToggleCollapsed={() => setCollapsed((v) => !v)}
         onOpenMenu={() => setMenuOpen(true)}
         homeHref={nav.home}
-        settingsHref={nav.settings.href}
+        settingsHref={nav.settings?.href ?? null}
+        hideSearch={nav.hideSearch}
         signInPath={nav.signInPath}
       />
 

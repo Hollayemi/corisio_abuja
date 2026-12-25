@@ -10,6 +10,13 @@ import { PERMISSIONS } from "@/lib/auth/superAdmin";
 import { notify } from "@/lib/notify";
 import { getErrorMessage } from "@/redux/config/errors";
 import {
+  useApproveSADispatchPayoutMutation,
+  useGetSADispatchPayoutQuery,
+  useGetSADispatchPayoutSummaryQuery,
+  useListSADispatchPayoutsQuery,
+  useMarkSADispatchPayoutFailedMutation,
+  useMarkSADispatchPayoutPaidMutation,
+  useRejectSADispatchPayoutMutation,
   useApproveSAPayoutMutation,
   useGetSAPayoutQuery,
   useGetSAPayoutSummaryQuery,
@@ -19,6 +26,32 @@ import {
   useRejectSAPayoutMutation,
 } from "@/redux/slices/superAdminApi";
 import type { SAPayout } from "@/redux/types";
+
+/** Store and dispatch-company withdrawals work the same way; only the endpoints differ. */
+const SOURCES = {
+  stores: {
+    who: "store",
+    useSummary: useGetSAPayoutSummaryQuery,
+    useList: useListSAPayoutsQuery,
+    useOne: useGetSAPayoutQuery,
+    useApprove: useApproveSAPayoutMutation,
+    useReject: useRejectSAPayoutMutation,
+    usePaid: useMarkSAPayoutPaidMutation,
+    useFailed: useMarkSAPayoutFailedMutation,
+  },
+  dispatch: {
+    who: "dispatch company",
+    useSummary: useGetSADispatchPayoutSummaryQuery,
+    useList: useListSADispatchPayoutsQuery,
+    useOne: useGetSADispatchPayoutQuery,
+    useApprove: useApproveSADispatchPayoutMutation,
+    useReject: useRejectSADispatchPayoutMutation,
+    usePaid: useMarkSADispatchPayoutPaidMutation,
+    useFailed: useMarkSADispatchPayoutFailedMutation,
+  },
+} as const;
+
+type Source = keyof typeof SOURCES;
 
 /* ------------------------------------------------------------------ */
 /* Summary strip                                                       */
@@ -36,8 +69,8 @@ function Figure({ label, count, amount, urgent }: { label: string; count?: numbe
   );
 }
 
-function Summary() {
-  const q = useGetSAPayoutSummaryQuery();
+function Summary({ source }: { source: Source }) {
+  const q = SOURCES[source].useSummary();
   const s = q.currentData?.data;
   return (
     <dl className="grid divide-y divide-neutral-100 rounded-2xl border border-neutral-100 bg-white px-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label="Payout summary">
@@ -70,10 +103,10 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-function PayDialog({ id, close }: { id: string; close: () => void }) {
+function PayDialog({ id, source, close }: { id: string; source: Source; close: () => void }) {
   // The full account number is only sent when someone opens this dialog (and the server logs it).
-  const q = useGetSAPayoutQuery(id);
-  const [markPaid, { isLoading }] = useMarkSAPayoutPaidMutation();
+  const q = SOURCES[source].useOne(id);
+  const [markPaid, { isLoading }] = SOURCES[source].usePaid();
   const [ref, setRef] = useState("");
   const [error, setError] = useState("");
   const p = q.currentData?.data;
@@ -84,7 +117,7 @@ function PayDialog({ id, close }: { id: string; close: () => void }) {
     if (!valid || isLoading) return;
     try {
       await markPaid({ id, transferReference: ref.trim() }).unwrap();
-      notify.success("Marked as paid", { message: "The store owner was told the money is on its way." });
+      notify.success("Marked as paid", { message: "The account owner was told the money is on its way." });
       close();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -141,45 +174,46 @@ function PayDialog({ id, close }: { id: string; close: () => void }) {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-export default function PayoutsClient({ initialStatus }: { initialStatus: string }) {
+function PayoutList({ source, initialStatus }: { source: Source; initialStatus: string }) {
+  const { who, useList, useApprove, useReject, useFailed } = SOURCES[source];
   const state = useListState(20, initialStatus);
-  const query = useListSAPayoutsQuery(state.params);
+  const query = useList(state.params);
   const canManage = useCan(PERMISSIONS.payoutsManage);
   const { openDialog } = useDialog();
   const askReason = useReasonDialog();
-  const [approve] = useApproveSAPayoutMutation();
-  const [reject] = useRejectSAPayoutMutation();
-  const [fail] = useMarkSAPayoutFailedMutation();
+  const [approve] = useApprove();
+  const [reject] = useReject();
+  const [fail] = useFailed();
 
   const act = {
     approve: (p: SAPayout) =>
       askReason({
         title: `Approve ${formatNaira(p.amount)} for ${p.storeName}?`,
-        description: "You've checked the store's balance and bank details. After this, someone makes the transfer and marks it paid.",
+        description: `You've checked the ${who}'s balance and bank details. After this, someone makes the transfer and marks it paid.`,
         confirmLabel: "Approve payout", destructive: false, reasonRequired: false,
         onConfirm: async () => { await approve({ id: p.id }).unwrap(); notify.success("Payout approved"); },
       }),
     reject: (p: SAPayout) =>
       askReason({
         title: `Reject this payout?`,
-        description: "The money goes back to the store's available balance and the owner is told why.",
+        description: `The money goes back to the ${who}'s available balance and the owner is told why.`,
         confirmLabel: "Reject payout",
         onConfirm: async (reason) => { await reject({ id: p.id, reason }).unwrap(); notify.success("Payout rejected"); },
       }),
     fail: (p: SAPayout) =>
       askReason({
         title: "The transfer didn't go through?",
-        description: "The money goes back to the store's available balance and the owner is told what happened.",
+        description: `The money goes back to the ${who}'s available balance and the owner is told what happened.`,
         confirmLabel: "Mark as failed",
         onConfirm: async (reason) => { await fail({ id: p.id, reason }).unwrap(); notify.success("Payout marked as failed"); },
       }),
     pay: (p: SAPayout) =>
-      openDialog(({ close }) => <PayDialog id={p.id} close={close} />, { side: "center", width: "sm", title: `Pay ${p.storeName}` }),
+      openDialog(({ close }) => <PayDialog id={p.id} source={source} close={close} />, { side: "center", width: "sm", title: `Pay ${p.storeName}` }),
   };
 
   const columns: Column<SAPayout>[] = [
     { header: "Request", cell: (p) => (<span className="font-medium">{p.reference}<span className="block text-xs font-normal text-neutral-500">{formatOrderDateTime(p.requestedAt)}</span></span>) },
-    { header: "Store", cell: (p) => (<>{p.storeName}<span className="block text-xs text-neutral-500">{p.ownerName}</span></>) },
+    { header: source === "stores" ? "Store" : "Company", cell: (p) => (<>{p.storeName}<span className="block text-xs text-neutral-500">{p.ownerName}</span></>) },
     { header: "Amount", cell: (p) => <span className="font-medium tabular-nums">{formatNaira(p.amount)}</span> },
     { header: "Pay to", cell: (p) => (<>{p.accountName}<span className="block text-xs tabular-nums text-neutral-500">{p.bankName} · {p.accountNumber}</span></>) },
     { header: "Status", cell: (p) => (
@@ -200,10 +234,28 @@ export default function PayoutsClient({ initialStatus }: { initialStatus: string
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Payouts" description="Money stores have asked to withdraw. Approve, pay by bank transfer, then record the reference." />
-      <Summary />
-      <SearchBar state={state} label="Search payouts" placeholder="Search by reference, store or owner..." statuses={["requested", "approved", "paid", "rejected", "failed"]} />
-      <DataCard query={query} columns={columns} state={state} emptyIcon="wallet" emptyTitle="No payout requests" emptyHint="When store owners withdraw their earnings, the requests show up here." />
+      <Summary source={source} />
+      <SearchBar state={state} label="Search payouts" placeholder={source === "stores" ? "Search by reference, store or owner..." : "Search by reference..."} statuses={["requested", "approved", "paid", "rejected", "failed"]} />
+      <DataCard query={query} columns={columns} state={state} emptyIcon="wallet" emptyTitle="No payout requests" emptyHint={`When the ${who} asks to withdraw, the requests show up here.`} />
+    </div>
+  );
+}
+
+export default function PayoutsClient({ initialStatus, initialSource }: { initialStatus: string; initialSource: Source }) {
+  const [source, setSource] = useState<Source>(initialSource);
+  return (
+    <div className="space-y-6">
+      <AdminPageHeader title="Payouts" description="Money stores and the dispatch company have asked to withdraw. Approve, pay by bank transfer, then record the reference." />
+      <div role="tablist" aria-label="Whose payouts" className="flex gap-6 border-b border-neutral-200">
+        {([["stores", "Stores"], ["dispatch", "Dispatch company"]] as const).map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={source === key} onClick={() => setSource(key)}
+            className={`-mb-px border-b-2 pb-3 text-sm font-medium ${source === key ? "border-corisio-blue text-corisio-blue" : "border-transparent text-neutral-500 hover:text-neutral-800"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {/* Keyed, so switching tabs starts with fresh filters and its own endpoints */}
+      <PayoutList key={source} source={source} initialStatus={initialStatus} />
     </div>
   );
 }

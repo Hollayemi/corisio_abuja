@@ -52,6 +52,7 @@ export type OrderRating = {
 /** Row shape for the list — no items/track, so the list stays light. */
 export type OrderSummary = {
   id: string;
+  orderNumber: string;
   placedAt: string;
   status: OrderStatus;
   deliveryType: DeliveryType;
@@ -79,6 +80,15 @@ export type OrderDetail = {
   rating: OrderRating | null;
 
   return: ReturnEligibility
+
+  paid: boolean;
+  awaitingPayment: boolean;
+  /** When an unpaid order is cancelled and its items released. */
+  expiresAt: string | null;
+  paymentUrl: string | null;
+  /** The customer gives this to the rider. Delivery orders only, until delivered. */
+  deliveryCode: string | null;
+  refundStatus: "requested" | "processing" | "processed" | "failed" | "rejected" | null;
 };
 
 /* ------------------------------------------------------------------ */

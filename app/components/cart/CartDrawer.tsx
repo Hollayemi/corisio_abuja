@@ -1,5 +1,6 @@
 "use client";
 
+import { addPendingCheckout } from "@/app/utils/pendingCheckout";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useState, type ReactNode } from "react";
@@ -315,8 +316,11 @@ function StoreSection({
         promoCode: group.promo?.code,
       }).unwrap();
 
-      // Only this store's items leave the cart; other stores stay for their own checkout
-      cart.clearStore(group.storeId);
+      // Nothing leaves the cart until the payment is confirmed
+      addPendingCheckout({
+        orderId: String(response.data.id),
+        items: group.items.map((i: CartItem) => ({ key: i.key, quantity: i.quantity })),
+      });
       window.location.assign(response.data.payment.authorizationUrl);
     } catch (err) {
       setSubmitError(

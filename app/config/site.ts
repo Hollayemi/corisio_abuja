@@ -89,7 +89,7 @@ export const siteConfig = {
         { label: "About Corisio", href: "/business" },
         { label: "Business Benefits", href: "/business/benefits" },
         { label: "Business Pricing", href: "/business/pricing" },
-        { label: "Partner With Us", href: "/contact" },
+        { label: "Partner With Us", href: "/partner" },
       ],
     },
     {

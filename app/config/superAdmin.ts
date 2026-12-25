@@ -25,12 +25,14 @@ const SECTIONS: { label: string; items: Item[] }[] = [
       { label: "Products", href: `${P}/products`, icon: "inventory", permission: PERMISSIONS.productsView },
       { label: "Categories", href: `${P}/categories`, icon: "package", permission: PERMISSIONS.productsView },
       { label: "Orders", href: `${P}/orders`, icon: "orders", permission: PERMISSIONS.ordersView },
+      { label: "Dispatch Company", href: `${P}/dispatch`, icon: "delivery", permission: PERMISSIONS.dispatchView },
     ],
   },
   {
     label: "Financial",
     items: [
       { label: "Payments", href: `${P}/payments`, icon: "payments", permission: PERMISSIONS.paymentsView },
+      { label: "Refunds", href: `${P}/refunds`, icon: "payments", permission: PERMISSIONS.refundsView },
       { label: "Payouts", href: `${P}/payouts`, icon: "wallet", permission: PERMISSIONS.payoutsView },
     ],
   },

@@ -11,6 +11,6 @@ export default async function Page({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   await requirePermission(PERMISSIONS.payoutsView);
-  const { status } = await searchParams;
-  return <PayoutsClient initialStatus={typeof status === "string" ? status : ""} />;
+  const { status, source } = await searchParams;
+  return <PayoutsClient initialStatus={typeof status === "string" ? status : ""} initialSource={source === "dispatch" ? "dispatch" : "stores"} />;
 }

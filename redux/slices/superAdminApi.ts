@@ -1,9 +1,13 @@
+import type { NewStaff } from "../types/dispatch";
 import { API_ROUTES } from "../config/apiRoutes";
 import type {
   ApiSuccess,
   Paginated,
   SAActivityLog,
+  SADispatchAccount,
+  SADispatchBalances,
   SAPayout,
+  SARefund,
   SAPayoutSummary,
   SAStoreOwnerDetail,
   SACategory,
@@ -114,6 +118,20 @@ export const superAdminApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, { id }) => [{ type: "SA_Store", id }, "SA_Activity"],
     }),
 
+    /* Refunds */
+    listSARefunds: b.query<List<SARefund>, SAListParams | void>({
+      query: (params) => ({ url: R.refunds, params: params ?? undefined }),
+      providesTags: ["SA_Refund"],
+    }),
+    approveSARefund: b.mutation<ApiSuccess<SARefund>, { id: string }>({
+      query: ({ id }) => ({ url: R.refundApprove(id), method: "POST" }),
+      invalidatesTags: ["SA_Refund", "SA_Transaction", "SA_Activity"],
+    }),
+    rejectSARefund: b.mutation<ApiSuccess<SARefund>, SAReasonRequest>({
+      query: ({ id, ...data }) => ({ url: R.refundReject(id), method: "POST", data }),
+      invalidatesTags: ["SA_Refund", "SA_Activity"],
+    }),
+
     /* Payouts */
     getSAPayoutSummary: b.query<ApiSuccess<SAPayoutSummary>, void>({
       query: () => ({ url: R.payoutsSummary }),
@@ -143,6 +161,52 @@ export const superAdminApi = baseApi.injectEndpoints({
     markSAPayoutFailed: b.mutation<ApiSuccess<SAPayout>, SAReasonRequest>({
       query: ({ id, ...data }) => ({ url: R.payoutFailed(id), method: "POST", data }),
       invalidatesTags: ["SA_Payout", "SA_Overview", "SA_Activity"],
+    }),
+
+    /* Dispatch company: accounts and withdrawals (same shapes as store payouts) */
+    listSADispatchAccounts: b.query<ApiSuccess<SADispatchAccount[]>, void>({
+      query: () => ({ url: R.dispatchAccounts }),
+      providesTags: ["SA_Dispatch"],
+    }),
+    createSADispatchAccount: b.mutation<ApiSuccess<SADispatchAccount[]>, NewStaff & { owner?: boolean }>({
+      query: (data) => ({ url: R.dispatchAccounts, method: "POST", data }),
+      invalidatesTags: ["SA_Dispatch", "SA_Activity"],
+    }),
+    updateSADispatchAccount: b.mutation<ApiSuccess<SADispatchAccount[]>, { id: string; isActive?: boolean; owner?: boolean }>({
+      query: ({ id, ...data }) => ({ url: R.dispatchAccount(id), method: "PATCH", data }),
+      invalidatesTags: ["SA_Dispatch", "SA_Activity"],
+    }),
+    getSADispatchBalances: b.query<ApiSuccess<SADispatchBalances>, void>({
+      query: () => ({ url: R.dispatchBalances }),
+      providesTags: ["SA_Payout"],
+    }),
+    getSADispatchPayoutSummary: b.query<ApiSuccess<SAPayoutSummary>, void>({
+      query: () => ({ url: R.dispatchPayoutsSummary }),
+      providesTags: ["SA_Payout"],
+    }),
+    listSADispatchPayouts: b.query<List<SAPayout>, SAListParams | void>({
+      query: (params) => ({ url: R.dispatchPayouts, params: params ?? undefined }),
+      providesTags: ["SA_Payout"],
+    }),
+    getSADispatchPayout: b.query<ApiSuccess<SAPayout>, string>({
+      query: (id) => ({ url: R.dispatchPayout(id) }),
+      keepUnusedDataFor: 0,
+    }),
+    approveSADispatchPayout: b.mutation<ApiSuccess<SAPayout>, { id: string }>({
+      query: ({ id }) => ({ url: R.dispatchPayoutAction(id, "approve"), method: "POST" }),
+      invalidatesTags: ["SA_Payout", "SA_Activity"],
+    }),
+    rejectSADispatchPayout: b.mutation<ApiSuccess<SAPayout>, SAReasonRequest>({
+      query: ({ id, ...data }) => ({ url: R.dispatchPayoutAction(id, "reject"), method: "POST", data }),
+      invalidatesTags: ["SA_Payout", "SA_Activity"],
+    }),
+    markSADispatchPayoutPaid: b.mutation<ApiSuccess<SAPayout>, { id: string; transferReference: string }>({
+      query: ({ id, ...data }) => ({ url: R.dispatchPayoutAction(id, "mark-paid"), method: "POST", data }),
+      invalidatesTags: ["SA_Payout", "SA_Activity"],
+    }),
+    markSADispatchPayoutFailed: b.mutation<ApiSuccess<SAPayout>, SAReasonRequest>({
+      query: ({ id, ...data }) => ({ url: R.dispatchPayoutAction(id, "mark-failed"), method: "POST", data }),
+      invalidatesTags: ["SA_Payout", "SA_Activity"],
     }),
 
     /* Products and categories */
@@ -216,6 +280,20 @@ export const {
   useReviewSAStoreDocumentMutation,
   useRequestSAStoreInfoMutation,
   useSetSAStoreCommissionMutation,
+  useListSARefundsQuery,
+  useApproveSARefundMutation,
+  useRejectSARefundMutation,
+  useListSADispatchAccountsQuery,
+  useCreateSADispatchAccountMutation,
+  useUpdateSADispatchAccountMutation,
+  useGetSADispatchBalancesQuery,
+  useGetSADispatchPayoutSummaryQuery,
+  useListSADispatchPayoutsQuery,
+  useGetSADispatchPayoutQuery,
+  useApproveSADispatchPayoutMutation,
+  useRejectSADispatchPayoutMutation,
+  useMarkSADispatchPayoutPaidMutation,
+  useMarkSADispatchPayoutFailedMutation,
   useGetSAPayoutSummaryQuery,
   useListSAPayoutsQuery,
   useGetSAPayoutQuery,

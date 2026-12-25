@@ -37,9 +37,15 @@ export const PERMISSIONS = {
   ordersView: "orders.view",
   paymentsView: "payments.view",
   paymentsVerify: "payments.verify",
+  payoutsView: "payouts.view",
+  payoutsManage: "payouts.manage",
+  refundsView: "refunds.view",
+  refundsManage: "refunds.manage",
   settingsView: "settings.view",
   settingsManage: "settings.manage",
   auditView: "audit.view",
+  dispatchView: "dispatch.view",
+  dispatchManage: "dispatch.manage",
 } as const;
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 

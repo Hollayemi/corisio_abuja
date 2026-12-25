@@ -59,7 +59,7 @@ export type Order = {
   id: string;
   placedAt: string; // ISO 8601
   status: OrderStatus;
-  orderNumber: string;
+  orderNumber?: string;
   deliveryType: DeliveryType;
   receiverPhone: string;
   deliveryAddress: string;
@@ -101,7 +101,7 @@ export function isRatable(order: Order): boolean {
 }
 
 
-export function formatOrderId(order: Pick<Order, "id">): string {
+export function formatOrderId(order: Pick<Order, "orderNumber">): string {
   return `#${order.orderNumber}`;
 }
 

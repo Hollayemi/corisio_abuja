@@ -1,3 +1,4 @@
+import { DISPATCH_WALLET_ID } from "@/lib/auth/dispatch";
 import type { ApiSuccess } from "../types/api";
 import type { Paginated } from "../types/inventory";
 import type {
@@ -15,12 +16,16 @@ import type {
 } from "../types/storeReview";
 import baseApi from "./baseApi";
 
+/** Pass as `storeId` to work with the dispatch company's money. Its API has the same shape. */
+export const DISPATCH_WALLET = DISPATCH_WALLET_ID;
+const base = (id: string) => (id === DISPATCH_WALLET ? "/dispatch/finance" : `/stores/${id}/payouts`);
+
 export const PAYOUT_ROUTES = {
-  summary: (storeId: string) => `/stores/${storeId}/payouts/summary`,
-  list: (storeId: string) => `/stores/${storeId}/payouts`,
-  earnings: (storeId: string) => `/stores/${storeId}/payouts/earnings`,
-  bankAccount: (storeId: string) => `/stores/${storeId}/payouts/bank-account`,
-  resolveAccount: (storeId: string) => `/stores/${storeId}/payouts/bank-account/resolve`,
+  summary: (storeId: string) => `${base(storeId)}/summary`,
+  list: (storeId: string) => base(storeId),
+  earnings: (storeId: string) => `${base(storeId)}/earnings`,
+  bankAccount: (storeId: string) => `${base(storeId)}/bank-account`,
+  resolveAccount: (storeId: string) => `${base(storeId)}/bank-account/resolve`,
   banks: "/payouts/banks",
 } as const;
 

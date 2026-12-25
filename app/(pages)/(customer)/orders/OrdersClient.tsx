@@ -1,7 +1,10 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readPendingCheckouts, removePendingCheckout } from "@/app/utils/pendingCheckout";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { removeItem, setQuantity } from "@/redux/slices/cartSlice";
 import {
   useGetOrderQuery,
   useListOrdersQuery,
@@ -12,6 +15,7 @@ import OrderDetail from "./components/OrderDetail";
 import OrderList from "./components/OrderList";
 import { tabForStatus, type OrdersTab } from "@/app/utils/order";
 import OrderDetailSkeleton from "./components/OrderDetailSkeleton";
+import { ArrowLeft } from "lucide-react";
 
 export default function OrdersClient({
   initialTab,
@@ -54,6 +58,24 @@ export default function OrdersClient({
     const expectedTab = tabForStatus(selectedOrder.status);
     if (expectedTab !== tab) setTab(expectedTab);
   }
+
+  const dispatch = useAppDispatch();
+  const cartHydrated = useAppSelector((s) => s.cart.hydrated);
+  const cartItems = useAppSelector((s) => s.cart.items);
+
+  // Back from a successful payment: take what was bought out of the cart, once.
+  useEffect(() => {
+    if (!cartHydrated || !selectedOrder?.paid) return;
+    const pending = readPendingCheckouts().find((c) => c.orderId === selectedOrder.id);
+    if (!pending) return;
+    removePendingCheckout(pending.orderId);
+    for (const bought of pending.items) {
+      const item = cartItems.find((i) => i.key === bought.key);
+      if (!item) continue;
+      if (item.quantity <= bought.quantity) dispatch(removeItem(item.key));
+      else dispatch(setQuantity({ key: item.key, quantity: item.quantity - bought.quantity }));
+    }
+  }, [cartHydrated, cartItems, selectedOrder, dispatch]);
 
   function syncUrl(nextTab: OrdersTab, nextOrderId?: string) {
     const params = new URLSearchParams();
@@ -111,9 +133,9 @@ export default function OrdersClient({
             <button
               type="button"
               onClick={handleBack}
-              className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-corisio-blue lg:hidden"
+              className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-corisio-blue lg:hidden "
             >
-              ← Back to orders
+              <ArrowLeft className="size-4" /> Back to orders
             </button>
             {isOrderLoading || isOrderFetching ? (
               <OrderDetailSkeleton />

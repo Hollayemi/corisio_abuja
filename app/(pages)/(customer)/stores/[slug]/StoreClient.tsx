@@ -6,6 +6,7 @@ import { FALLBACK_STORE_IMAGE, formatKm, formatNaira, isStoreOpen, todayHoursLab
 import { getErrorMessage } from "@/redux/config/errors";
 import { useGetPublicStoreQuery, useListPublicStoresQuery } from "@/redux/slices/publicStoresApi";
 import type { PublicStoreDetail } from "@/redux/types";
+import { ArrowLeft } from "lucide-react";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -57,7 +58,7 @@ function StoreView({ store }: { store: PublicStoreDetail }) {
         <img src={store.banner || store.logo || FALLBACK_STORE_IMAGE} alt={store.name} className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1100px] px-4 pb-6 text-white sm:px-6">
-          <Link href="/nearby" className="text-xs font-medium text-white/80 hover:text-white">← Back to map</Link>
+          <Link href="/nearby" className="text-xs font-medium text-white/80 hover:text-white flex items-center gap-2"><ArrowLeft className="size-4" /> Back to map</Link>
           {store.categories[0] && <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-corisio-yellow">{store.categories[0].name}</p>}
           <h1 className="text-2xl font-bold sm:text-4xl">{store.name}</h1>
         </div>

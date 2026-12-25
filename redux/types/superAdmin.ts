@@ -206,6 +206,17 @@ export type SAStoreOwnerDetail = SAStoreOwnerSummary & {
 
 export type SAPayoutStatus = "requested" | "approved" | "paid" | "rejected" | "failed";
 
+export type SADispatchAccount = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  isActive: boolean;
+  dispatchOwner: boolean;
+};
+
+export type SADispatchBalances = { available: number; pendingClearing: number; totalCommission: number };
+
 export type SAPayout = {
   id: string;
   reference: string;
@@ -302,6 +313,7 @@ export type SATransaction = {
 export type SASettings = {
   /** Percentage, e.g. 7.5. Applied at order time and stored with the order. */
   commissionPercent: number;
+  dispatchCommissionPercent: number;
   productModeration: "immediate" | "moderated";
   fulfilmentMethods: ("pickup" | "delivery")[];
   minWithdrawal: number | null;
@@ -318,4 +330,22 @@ export type SAActivityLog = {
   ip: string | null;
   requestId: string | null;
   createdAt: string;
+};
+
+export type SARefund = {
+  id: string;
+  orderId: string;
+  orderReference: string;
+  storeName: string;
+  customerName: string;
+  customerEmail: string;
+  paymentReference: string;
+  amount: number;
+  status: "requested" | "processing" | "processed" | "failed" | "rejected";
+  reason: string;
+  note: string | null;
+  failureReason: string | null;
+  reviewedBy: string | null;
+  createdAt: string;
+  processedAt: string | null;
 };

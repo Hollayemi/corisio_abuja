@@ -149,11 +149,13 @@ export default function AdminSidebar({
       </nav>
 
       <div className="shrink-0 space-y-1 px-8 pb-8 pt-2 lg:group-data-[collapsed=true]/side:px-4">
-        <NavLink
-          item={nav.settings}
-          active={isNavActive(pathname, nav.settings.href, nav.home)}
-          onNavigate={onClose}
-        />
+        {nav.settings && (
+          <NavLink
+            item={nav.settings}
+            active={isNavActive(pathname, nav.settings.href, nav.home)}
+            onNavigate={onClose}
+          />
+        )}
 
         <button
           type="button"
