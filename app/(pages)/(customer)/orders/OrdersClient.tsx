@@ -15,6 +15,7 @@ import OrderDetail from "./components/OrderDetail";
 import OrderList from "./components/OrderList";
 import { tabForStatus, type OrdersTab } from "@/app/utils/order";
 import OrderDetailSkeleton from "./components/OrderDetailSkeleton";
+import { ArrowLeft } from "lucide-react";
 
 export default function OrdersClient({
   initialTab,
@@ -132,9 +133,9 @@ export default function OrdersClient({
             <button
               type="button"
               onClick={handleBack}
-              className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-corisio-blue lg:hidden"
+              className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-corisio-blue lg:hidden "
             >
-              ← Back to orders
+              <ArrowLeft className="size-4" /> Back to orders
             </button>
             {isOrderLoading || isOrderFetching ? (
               <OrderDetailSkeleton />

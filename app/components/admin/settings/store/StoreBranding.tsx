@@ -7,6 +7,7 @@ import { useRemoveStoreMediaMutation, useUploadStoreMediaMutation } from "@/redu
 import type { StoreMediaKind, StoreProfile } from "@/redux/types";
 import { Avatar, SettingsCard } from "../Controls";
 import { btn, CardHeading } from "./fields";
+import { LocateIcon, MapPin } from "lucide-react";
 
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const LIMITS: Record<StoreMediaKind, { bytes: number; label: string }> = {
@@ -223,7 +224,7 @@ function MapCardPreview({ profile }: { profile: StoreProfile }) {
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-neutral-800">{profile.name}</p>
             <p className="mt-0.5 line-clamp-2 text-xs text-neutral-500">{profile.tagline || "Your tagline appears here."}</p>
-            {profile.location && <p className="mt-2 truncate text-xs text-neutral-600">📍 {profile.location.address}</p>}
+            {profile.location && <p className="mt-2 truncate text-xs text-neutral-600 flex items-center gap-1.5"><MapPin className="size-3" /> {profile.location.address}</p>}
           </div>
         </div>
       </div>
