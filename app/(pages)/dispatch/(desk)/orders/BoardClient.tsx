@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import AdminPageHeader from "@/app/components/admin/AdminPageHeader";
+import AdminIcon from "@/app/components/admin/layout/AdminIcon";
 import DeliveryCard, { fieldClass, plainButton, primaryButton } from "@/app/components/dispatch/DeliveryCard";
 import { useReasonDialog } from "@/app/components/super-admin/kit";
 import { notify } from "@/lib/notify";
@@ -77,30 +79,45 @@ export default function BoardClient() {
   const data = board.currentData?.data;
 
   return (
-    <div className="space-y-4">
-      <div role="tablist" aria-label="Delivery stage" className="flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <button key={t.view} type="button" role="tab" aria-selected={view === t.view} onClick={() => setView(t.view)}
-            className={view === t.view ? primaryButton : plainButton}>
-            {t.label}{data && t.view !== "delivered" ? ` (${data.counts[t.view]})` : ""}
-          </button>
-        ))}
+    <div className="space-y-6">
+      <AdminPageHeader title="Deliveries" description="Every paid delivery order. Assign a rider and follow it to the door." />
+
+      <div className="rounded-2xl border border-neutral-100 bg-white px-5 pt-4 sm:px-6">
+        <div className="relative">
+          <AdminIcon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+          <input type="search" aria-label="Search deliveries" placeholder="Order number, receiver, phone or store"
+            className="h-11 w-full rounded-xl bg-neutral-100 pl-11 pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-corisio-blue/30"
+            value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div role="tablist" aria-label="Delivery stage" className="mt-4 flex gap-6 overflow-x-auto">
+          {TABS.map((t) => (
+            <button key={t.view} type="button" role="tab" aria-selected={view === t.view} onClick={() => setView(t.view)}
+              className={`whitespace-nowrap border-b-2 pb-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-corisio-blue ${
+                view === t.view ? "border-corisio-blue text-corisio-blue" : "border-transparent text-neutral-500 hover:text-neutral-800"
+              }`}>
+              {t.label}
+              {data && t.view !== "delivered" && (
+                <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">{data.counts[t.view]}</span>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
-      <input type="search" aria-label="Search deliveries" placeholder="Order number, receiver, phone or store" className={fieldClass}
-        value={search} onChange={(e) => setSearch(e.target.value)} />
 
       {board.isError ? (
-        <p role="alert" className="py-10 text-center text-sm text-red-600">{getErrorMessage(board.error)}</p>
+        <p role="alert" className="rounded-2xl bg-white py-14 text-center text-sm text-red-600">{getErrorMessage(board.error)}</p>
       ) : !data ? (
-        <p role="status" className="py-10 text-center text-sm text-neutral-500">Loading…</p>
+        <div role="status" aria-label="Loading" className="h-48 animate-pulse rounded-2xl bg-white" />
       ) : data.orders.length === 0 ? (
-        <p className="py-10 text-center text-sm text-neutral-500">{TABS.find((t) => t.view === view)!.empty}</p>
+        <p className="rounded-2xl bg-white py-14 text-center text-sm text-neutral-500">{TABS.find((t) => t.view === view)!.empty}</p>
       ) : (
-        data.orders.map((o) => (
-          <DeliveryCard key={o.id} order={o}>
-            {o.status === "delivered" ? null : <Actions order={o} riders={riders.data?.data ?? []} />}
-          </DeliveryCard>
-        ))
+        <div className="grid items-start gap-4 2xl:grid-cols-2">
+          {data.orders.map((o) => (
+            <DeliveryCard key={o.id} order={o}>
+              {o.status === "delivered" ? null : <Actions order={o} riders={riders.data?.data ?? []} />}
+            </DeliveryCard>
+          ))}
+        </div>
       )}
     </div>
   );

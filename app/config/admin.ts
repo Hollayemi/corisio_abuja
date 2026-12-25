@@ -16,7 +16,9 @@ export type AdminNavConfig = {
   home: string;
   signInPath: string;
   sections: { label: string; items: AdminNavItem[] }[];
-  settings: AdminNavItem;
+  settings?: AdminNavItem;
+  /** The top bar's product/customer search. Off for dashboards that have neither. */
+  hideSearch?: boolean;
 };
 
 /**

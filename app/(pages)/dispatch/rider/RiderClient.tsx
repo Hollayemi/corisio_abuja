@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import AdminPageHeader from "@/app/components/admin/AdminPageHeader";
 import DeliveryCard, { fieldClass, plainButton, primaryButton } from "@/app/components/dispatch/DeliveryCard";
 import { useReasonDialog } from "@/app/components/super-admin/kit";
 import { notify } from "@/lib/notify";
@@ -77,17 +78,28 @@ export default function RiderClient() {
   const q = useGetRiderOrdersQuery(undefined, { pollingInterval: 30_000 });
   const orders = q.data?.data;
 
-  if (q.isError) return <p role="alert" className="py-10 text-center text-sm text-red-600">{getErrorMessage(q.error)}</p>;
-  if (!orders) return <p role="status" className="py-10 text-center text-sm text-neutral-500">Loading…</p>;
-  if (orders.length === 0) return <p className="py-10 text-center text-sm text-neutral-500">No deliveries assigned to you right now.</p>;
-
   return (
-    <div className="space-y-4">
-      {orders.map((o) => (
-        <DeliveryCard key={o.id} order={o}>
-          <Actions order={o} />
-        </DeliveryCard>
-      ))}
+    <div className="space-y-6">
+      <AdminPageHeader title="My deliveries" description="Collect from the store, deliver, then enter the customer's code." />
+      {q.isError ? (
+        <Panel><p role="alert" className="text-sm text-red-600">{getErrorMessage(q.error)}</p></Panel>
+      ) : !orders ? (
+        <div role="status" aria-label="Loading" className="h-48 animate-pulse rounded-2xl bg-white" />
+      ) : orders.length === 0 ? (
+        <Panel><p className="text-sm text-neutral-500">No deliveries assigned to you right now.</p></Panel>
+      ) : (
+        <div className="space-y-4">
+          {orders.map((o) => (
+            <DeliveryCard key={o.id} order={o}>
+              <Actions order={o} />
+            </DeliveryCard>
+          ))}
+        </div>
+      )}
     </div>
   );
+}
+
+function Panel({ children }: { children: ReactNode }) {
+  return <div className="rounded-2xl border border-neutral-100 bg-white px-6 py-14 text-center">{children}</div>;
 }
