@@ -9,7 +9,7 @@ export function deskNav(isOwner: boolean): AdminNavConfig {
     hideSearch: true,
     sections: [
       {
-        label: "Big Energy Logistics",
+        label: "Dispatch",
         items: [
           { label: "Overview", href: DISPATCH_PATH, icon: "overview" },
           { label: "Deliveries", href: `${DISPATCH_PATH}/orders`, icon: "delivery" },
@@ -25,5 +25,5 @@ export const riderNav: AdminNavConfig = {
   home: RIDER_PATH,
   signInPath: DISPATCH_AUTH_PATH,
   hideSearch: true,
-  sections: [{ label: "Big Energy Logistics", items: [{ label: "My deliveries", href: RIDER_PATH, icon: "delivery" }] }],
+  sections: [{ label: "Deliveries", items: [{ label: "My deliveries", href: RIDER_PATH, icon: "delivery" }] }],
 };

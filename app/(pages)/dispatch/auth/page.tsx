@@ -13,7 +13,7 @@ export default async function Page() {
   if (isDeskUser(user)) redirect(DISPATCH_PATH);
 
   return (
-    <AdminAuthShell pill="Big Energy Logistics" title="Deliveries." description="Sign in with your dispatcher or rider account.">
+    <AdminAuthShell pill="Dispatch" title="Deliveries." description="Sign in with your dispatcher or rider account.">
       <DispatchLoginForm />
     </AdminAuthShell>
   );

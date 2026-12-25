@@ -213,9 +213,20 @@ export type SADispatchAccount = {
   phone: string | null;
   isActive: boolean;
   dispatchOwner: boolean;
+  dispatchCompanyId: string | null;
 };
 
 export type SADispatchBalances = { available: number; pendingClearing: number; totalCommission: number };
+
+export type SADispatchCompany = {
+  id: string;
+  name: string;
+  isActive: boolean;
+  riders: number;
+  accounts: number;
+  /** Null for admins who can't see payouts. */
+  balances: SADispatchBalances | null;
+};
 
 export type SAPayout = {
   id: string;

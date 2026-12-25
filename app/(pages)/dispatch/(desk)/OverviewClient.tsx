@@ -14,13 +14,14 @@ const link = "text-sm font-medium text-corisio-blue hover:underline";
 
 export default function OverviewClient({ isOwner }: { isOwner: boolean }) {
   const stats = useGetDispatchOverviewQuery(undefined, { pollingInterval: 30_000 });
-  const waiting = useGetDispatchBoardQuery({ view: "to_assign" }, { pollingInterval: 30_000 });
+  const waiting = useGetDispatchBoardQuery({ view: "open" }, { pollingInterval: 15_000, refetchOnMountOrArgChange: true });
   const money = useGetPayoutSummaryQuery(DISPATCH_WALLET, { skip: !isOwner });
   const s = stats.data?.data;
   const wallet = money.data?.data;
   const next = waiting.data?.data.orders.slice(0, 3);
 
   const cards = [
+    { label: "Open to take", value: s?.open },
     { label: "Need a rider", value: s?.toAssign },
     { label: "Assigned", value: s?.assigned },
     { label: "Out for delivery", value: s?.out },
@@ -30,7 +31,7 @@ export default function OverviewClient({ isOwner }: { isOwner: boolean }) {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Overview" description="What's waiting, what's on the road and what's done today." />
+      <AdminPageHeader title={s?.company ?? "Overview"} description="What's waiting, what's on the road and what's done today." />
 
       {stats.isError ? (
         <p role="alert" className="rounded-2xl bg-white p-6 text-sm text-red-600">{getErrorMessage(stats.error)}</p>
@@ -55,11 +56,11 @@ export default function OverviewClient({ isOwner }: { isOwner: boolean }) {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-neutral-900">Waiting longest for a rider</h2>
+          <h2 className="text-base font-semibold text-neutral-900">Open deliveries, oldest first</h2>
           <Link href={`${DISPATCH_PATH}/orders`} className={link}>All deliveries</Link>
         </div>
         {next && next.length === 0 && (
-          <p className="rounded-2xl bg-white py-10 text-center text-sm text-neutral-500">Every order has a rider.</p>
+          <p className="rounded-2xl bg-white py-10 text-center text-sm text-neutral-500">No open deliveries right now.</p>
         )}
         {next?.map((o) => <DeliveryCard key={o.id} order={o} />)}
       </section>

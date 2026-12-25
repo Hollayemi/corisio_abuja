@@ -9,6 +9,7 @@ import { formatOrderDateTime, formatOrderId, getUnitLabel } from "@/app/utils/or
 import StatusBadge from "./StatusBadge";
 import TrackTimeline from "./TrackTimeline";
 import OrderNotices from "./OrderNotices";
+import OrderActions from "./OrderActions";
 
 function CopyOrderId({ order }: { order: OrderDetailData }) {
   const [copied, setCopied] = useState(false);
@@ -68,8 +69,10 @@ export default function OrderDetail({
   order,
   onSubmitRating,
   isRating = false,
+  onCancelled,
 }: {
   order: OrderDetailData;
+  onCancelled: () => void;
   onSubmitRating: (orderId: string, stars: number, comment: string) => void;
   isRating?: boolean;
 }) {
@@ -93,13 +96,14 @@ export default function OrderDetail({
       </div>
 
       <OrderNotices order={order} />
+      <OrderActions order={order} onCancelled={onCancelled} />
 
       {/* Items */}
       <ul className="mt-6 flex flex-col gap-5">
         {order.items.map((item) => (
           <li key={item.id} className="flex items-center gap-4">
             <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-neutral-50">
-              <Image src={item.image} alt="" fill sizes="56px" className="object-contain p-1.5" />
+              {item.image && <Image src={item.image} alt="" fill sizes="56px" className="object-contain p-1.5" />}
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm text-neutral-700">{item.name}</span>

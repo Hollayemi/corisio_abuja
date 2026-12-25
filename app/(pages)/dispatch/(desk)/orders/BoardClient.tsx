@@ -11,7 +11,8 @@ import { useDeskActionMutation, useGetDispatchBoardQuery, useListRidersQuery, ty
 import type { DispatchOrder, DispatchView, Rider } from "@/redux/types/dispatch";
 
 const TABS: { view: DispatchView; label: string; empty: string }[] = [
-  { view: "to_assign", label: "Need a rider", empty: "Paid delivery orders appear here." },
+  { view: "open", label: "Open", empty: "New paid delivery orders appear here until a company takes them." },
+  { view: "to_assign", label: "Need a rider", empty: "Orders you have taken that still need a rider." },
   { view: "assigned", label: "Assigned", empty: "Orders waiting for their rider to collect." },
   { view: "out", label: "Out for delivery", empty: "Parcels on the road." },
   { view: "delivered", label: "Delivered", empty: "Completed deliveries." },
@@ -35,6 +36,15 @@ function Actions({ order, riders }: { order: DispatchOrder; riders: Rider[] }) {
     });
 
   if (order.status === "delivered") return null;
+
+  // No receiver means nobody has taken it yet.
+  if (!order.receiver) {
+    return (
+      <button type="button" disabled={isLoading} className={primaryButton} onClick={() => run({ id: order.id, action: "claim" })}>
+        Take this delivery
+      </button>
+    );
+  }
 
   if (order.status === "out_for_delivery") {
     return (
@@ -67,25 +77,28 @@ function Actions({ order, riders }: { order: DispatchOrder; riders: Rider[] }) {
           Mark picked up
         </button>
       )}
+      <button type="button" className={plainButton} disabled={isLoading} onClick={() => run({ id: order.id, action: "release" })}>
+        Give back
+      </button>
     </>
   );
 }
 
 export default function BoardClient() {
-  const [view, setView] = useState<DispatchView>("to_assign");
+  const [view, setView] = useState<DispatchView>("open");
   const [search, setSearch] = useState("");
-  const board = useGetDispatchBoardQuery({ view, search: search.trim() || undefined }, { pollingInterval: 20_000 });
+  const board = useGetDispatchBoardQuery({ view, search: search.trim() || undefined }, { pollingInterval: 10_000, refetchOnMountOrArgChange: true });
   const riders = useListRidersQuery(undefined, { pollingInterval: 60_000 });
   const data = board.currentData?.data;
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Deliveries" description="Every paid delivery order. Assign a rider and follow it to the door." />
+      <AdminPageHeader title="Deliveries" description="Take an open order, assign a rider and follow it to the door." />
 
       <div className="rounded-2xl border border-neutral-100 bg-white px-5 pt-4 sm:px-6">
         <div className="relative">
           <AdminIcon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-          <input type="search" aria-label="Search deliveries" placeholder="Order number, receiver, phone or store"
+          <input type="search" aria-label="Search deliveries" placeholder={view === "open" ? "Order number or store" : "Order number, receiver, phone or store"}
             className="h-11 w-full rounded-xl bg-neutral-100 pl-11 pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-corisio-blue/30"
             value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>

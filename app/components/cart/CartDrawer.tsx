@@ -473,13 +473,9 @@ function CartRow({ item }: { item: CartItem }) {
       </button>
 
       <div className="relative size-14 shrink-0">
-        <Image
-          src={item.image}
-          alt=""
-          fill
-          sizes="56px"
-          className="object-contain"
-        />
+        {item.image && (
+          <Image src={item.image} alt="" fill sizes="56px" className="object-contain" />
+        )}
       </div>
 
       <div className="min-w-0 flex-1">

@@ -10,7 +10,7 @@ export default async function DeskLayout({ children }: { children: ReactNode }) 
   if (isRider(user)) redirect(RIDER_PATH);
   if (!user || !isDeskUser(user)) redirect(DISPATCH_AUTH_PATH);
 
-  const role = user.dispatchOwner ? "Company owner" : user.role?.toUpperCase() === "SUPER_ADMIN" ? "Super admin" : "Dispatcher";
+  const role = user.dispatchOwner ? "Company owner" : "Dispatcher";
 
   return (
     <AdminShell nav={deskNav(!!user.dispatchOwner)} user={{ name: user.name, email: user.email, role, image: user.avatarUrl }}>

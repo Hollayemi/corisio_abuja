@@ -77,6 +77,9 @@ export type OrderDetail = {
   deliveryFee: number;
   total: number;
   timeline: TrackStep[];
+  /** True until the store starts packing. */
+  canCancel: boolean;
+  cancelReason: string | null;
   rating: OrderRating | null;
 
   return: ReturnEligibility
@@ -162,4 +165,15 @@ export type ReorderResponse = {
   /** How many line items were added to the cart (some may be out of stock). */
   cartItemsAdded: number;
   unavailableItemIds: string[];
+  store: { id: string; name: string; slug: string; logo: string | null };
+  /** What to put in the cart, at today's prices. */
+  items: {
+    productId: string;
+    slug: string;
+    name: string;
+    image: string;
+    price: number;
+    quantity: number;
+    variant?: string;
+  }[];
 };

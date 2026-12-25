@@ -75,7 +75,7 @@ function Actions({ order }: { order: DispatchOrder }) {
 }
 
 export default function RiderClient() {
-  const q = useGetRiderOrdersQuery(undefined, { pollingInterval: 30_000 });
+  const q = useGetRiderOrdersQuery(undefined, { pollingInterval: 10_000, refetchOnMountOrArgChange: true, refetchOnFocus: true });
   const orders = q.data?.data;
 
   return (
