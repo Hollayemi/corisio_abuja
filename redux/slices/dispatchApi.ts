@@ -6,7 +6,7 @@ type Order = ApiSuccess<DispatchOrder>;
 
 export type DeskAction =
   | { id: string; action: "assign"; riderId: string }
-  | { id: string; action: "unassign" | "pickup" | "claim" | "release" }
+  | { id: string; action: "unassign" | "pickup" | "release" }
   | { id: string; action: "failed" | "deliver-without-code"; reason: string };
 
 export type RiderAction =

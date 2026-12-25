@@ -180,7 +180,7 @@ export const superAdminApi = baseApi.injectEndpoints({
       query: () => ({ url: R.dispatchCompanies }),
       providesTags: ["SA_Dispatch", "SA_Payout"],
     }),
-    createSADispatchCompany: b.mutation<ApiSuccess<null>, { name: string }>({
+    createSADispatchCompany: b.mutation<ApiSuccess<null>, NewStaff & { companyName: string }>({
       query: (data) => ({ url: R.dispatchCompanies, method: "POST", data }),
       invalidatesTags: ["SA_Dispatch", "SA_Activity"],
     }),

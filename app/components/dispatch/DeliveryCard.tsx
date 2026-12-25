@@ -52,7 +52,7 @@ export default function DeliveryCard({ order, children }: { order: DispatchOrder
           <div className="min-w-0 text-sm">
             <p className="text-xs font-medium text-neutral-500">Deliver to</p>
             <p className="font-semibold text-neutral-900">{order.area ?? "Area not given"}</p>
-            <p className="text-neutral-600">Name, phone and address show when you take it.</p>
+            <p className="text-neutral-600">Name, phone and address show once you assign a rider.</p>
           </div>
         )}
       </div>
