@@ -25,7 +25,7 @@ const SECTIONS: { label: string; items: Item[] }[] = [
       { label: "Products", href: `${P}/products`, icon: "inventory", permission: PERMISSIONS.productsView },
       { label: "Categories", href: `${P}/categories`, icon: "package", permission: PERMISSIONS.productsView },
       { label: "Orders", href: `${P}/orders`, icon: "orders", permission: PERMISSIONS.ordersView },
-      { label: "Dispatch Companies", href: `${P}/dispatch`, icon: "delivery", permission: PERMISSIONS.dispatchView },
+      { label: "Dispatch", href: `${P}/dispatch`, icon: "delivery", permission: PERMISSIONS.dispatchView },
     ],
   },
   {

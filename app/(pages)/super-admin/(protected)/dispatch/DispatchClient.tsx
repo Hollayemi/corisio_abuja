@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
 import AdminPageHeader from "@/app/components/admin/AdminPageHeader";
-import { btn, inputClass } from "@/app/components/admin/settings/store/fields";
 import StaffDialog from "@/app/components/dispatch/StaffDialog";
 import { useDialog } from "@/app/components/dialog/DialogProvider";
 import { RowButton, StatusBadge, useCan, useReasonDialog } from "@/app/components/super-admin/kit";
@@ -23,44 +21,12 @@ import type { SADispatchAccount, SADispatchCompany } from "@/redux/types";
 
 const th = "pb-4 pr-4 text-xs font-medium uppercase tracking-wide text-neutral-500";
 
-function NewCompanyDialog({ close }: { close: () => void }) {
-  const [create, { isLoading }] = useCreateSADispatchCompanyMutation();
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    try {
-      await create({ name: name.trim() }).unwrap();
-      notify.success(`${name.trim()} added`, { message: "Now create its owner's account." });
-      close();
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-4 p-6">
-      <h2 className="text-lg font-semibold text-neutral-900">Add a dispatch company</h2>
-      <label className="block text-sm font-medium text-neutral-900">
-        Company name
-        <input required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={`${inputClass} mt-1.5 font-normal`} />
-      </label>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <div className="flex justify-end gap-3 pt-2">
-        <button type="button" onClick={close} disabled={isLoading} className={btn.secondary}>Cancel</button>
-        <button type="submit" disabled={isLoading} className={btn.primary}>{isLoading ? "Adding…" : "Add company"}</button>
-      </div>
-    </form>
-  );
-}
-
 export default function DispatchClient() {
   const companies = useListSADispatchCompaniesQuery();
   const accounts = useListSADispatchAccountsQuery();
   const canManage = useCan(PERMISSIONS.dispatchManage);
   const [create] = useCreateSADispatchAccountMutation();
+  const [createCompany] = useCreateSADispatchCompanyMutation();
   const [update] = useUpdateSADispatchAccountMutation();
   const [updateCompany] = useUpdateSADispatchCompanyMutation();
   const { openDialog } = useDialog();
@@ -69,7 +35,13 @@ export default function DispatchClient() {
   const all = accounts.data?.data;
 
   const addCompany = () =>
-    openDialog(({ close }) => <NewCompanyDialog close={close} />, { side: "center", width: "sm", title: "Add a dispatch company" });
+    openDialog(
+      ({ close }) => (
+        <StaffDialog title="Add a dispatch company" withCompany close={close}
+          onSubmit={(v) => createCompany({ ...v, companyName: v.companyName! }).unwrap()} />
+      ),
+      { side: "center", width: "sm", title: "Add a dispatch company" },
+    );
 
   const addAccount = (c: SADispatchCompany, hasOwner: boolean) =>
     openDialog(
@@ -162,7 +134,7 @@ export default function DispatchClient() {
               )}
 
               {rows.length === 0 ? (
-                <p className="py-4 text-sm text-neutral-500">No accounts yet. Create the company owner first.</p>
+                <p className="py-4 text-sm text-neutral-500">No accounts yet. The first one you create is the owner.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[680px] text-left">

@@ -13,6 +13,7 @@ export default function StaffDialog({
   title,
   withVehicle,
   ownerOption,
+  withCompany,
   onSubmit,
   close,
 }: {
@@ -20,11 +21,14 @@ export default function StaffDialog({
   withVehicle?: boolean;
   /** Offer "make this the company owner". */
   ownerOption?: boolean;
-  onSubmit: (v: NewStaff & { owner?: boolean }) => Promise<unknown>;
+  /** Also ask for a company name: the account being created is its owner. */
+  withCompany?: boolean;
+  onSubmit: (v: NewStaff & { owner?: boolean; companyName?: string }) => Promise<unknown>;
   close: () => void;
 }) {
   const [v, setV] = useState(EMPTY);
   const [owner, setOwner] = useState(false);
+  const [companyName, setCompanyName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -34,7 +38,7 @@ export default function StaffDialog({
     setError("");
     try {
       const { vehicle, ...rest } = v;
-      await onSubmit({ ...rest, ...(withVehicle ? { vehicle } : {}), ...(ownerOption ? { owner } : {}) });
+      await onSubmit({ ...rest, ...(withVehicle ? { vehicle } : {}), ...(ownerOption ? { owner } : {}), ...(withCompany ? { companyName: companyName.trim() } : {}) });
       notify.success("Account created", { message: `${v.name} can now sign in at /dispatch/auth.` });
       close();
     } catch (err) {
@@ -54,7 +58,14 @@ export default function StaffDialog({
   return (
     <form onSubmit={submit} className="space-y-4 p-6">
       <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
-      {field("name", "Full name")}
+      {withCompany && (
+        <label className="block text-sm font-medium text-neutral-900">
+          Company name
+          <input required minLength={2} maxLength={80} value={companyName} onChange={(e) => setCompanyName(e.target.value)} className={`${inputClass} mt-1.5 font-normal`} />
+          <span className="mt-3 block text-xs font-normal text-neutral-500">The details below are for the owner&apos;s sign-in.</span>
+        </label>
+      )}
+      {field("name", withCompany ? "Owner's full name" : "Full name")}
       {field("email", "Email", "email")}
       {field("phone", "Phone", "tel", true, 7)}
       {field("password", "Temporary password (8+ characters)", "password", true, 8)}
@@ -71,7 +82,7 @@ export default function StaffDialog({
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-3 pt-2">
         <button type="button" onClick={close} disabled={busy} className={btn.secondary}>Cancel</button>
-        <button type="submit" disabled={busy} className={btn.primary}>{busy ? "Creating…" : "Create account"}</button>
+        <button type="submit" disabled={busy} className={btn.primary}>{busy ? "Creating…" : withCompany ? "Add company" : "Create account"}</button>
       </div>
     </form>
   );

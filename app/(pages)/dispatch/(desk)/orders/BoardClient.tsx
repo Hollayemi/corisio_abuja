@@ -11,8 +11,8 @@ import { useDeskActionMutation, useGetDispatchBoardQuery, useListRidersQuery, ty
 import type { DispatchOrder, DispatchView, Rider } from "@/redux/types/dispatch";
 
 const TABS: { view: DispatchView; label: string; empty: string }[] = [
-  { view: "open", label: "Open", empty: "New paid delivery orders appear here until a company takes them." },
-  { view: "to_assign", label: "Need a rider", empty: "Orders you have taken that still need a rider." },
+  { view: "open", label: "Open", empty: "New paid delivery orders appear here until a company assigns a rider." },
+  { view: "to_assign", label: "Need a rider", empty: "Your orders waiting for another rider." },
   { view: "assigned", label: "Assigned", empty: "Orders waiting for their rider to collect." },
   { view: "out", label: "Out for delivery", empty: "Parcels on the road." },
   { view: "delivered", label: "Delivered", empty: "Completed deliveries." },
@@ -37,15 +37,6 @@ function Actions({ order, riders }: { order: DispatchOrder; riders: Rider[] }) {
 
   if (order.status === "delivered") return null;
 
-  // No receiver means nobody has taken it yet.
-  if (!order.receiver) {
-    return (
-      <button type="button" disabled={isLoading} className={primaryButton} onClick={() => run({ id: order.id, action: "claim" })}>
-        Take this delivery
-      </button>
-    );
-  }
-
   if (order.status === "out_for_delivery") {
     return (
       <>
@@ -66,7 +57,7 @@ function Actions({ order, riders }: { order: DispatchOrder; riders: Rider[] }) {
       <select aria-label={`Rider for ${order.orderNumber}`} className={`${fieldClass} sm:w-64`} disabled={isLoading}
         value={order.rider?.id ?? ""}
         onChange={(e) => run(e.target.value ? { id: order.id, action: "assign", riderId: e.target.value } : { id: order.id, action: "unassign" })}>
-        <option value="">Choose a rider…</option>
+        <option value="">{order.receiver ? "Choose a rider…" : "Assign a rider to take it…"}</option>
         {riders.filter((r) => r.isActive).map((r) => (
           <option key={r.id} value={r.id}>{r.name} ({r.openDeliveries} open)</option>
         ))}
@@ -77,9 +68,13 @@ function Actions({ order, riders }: { order: DispatchOrder; riders: Rider[] }) {
           Mark picked up
         </button>
       )}
-      <button type="button" className={plainButton} disabled={isLoading} onClick={() => run({ id: order.id, action: "release" })}>
-        Give back
-      </button>
+      {/* No receiver means it's still open: nothing to give back. */}
+      {order.receiver && (
+        <button type="button" className={plainButton} disabled={isLoading} onClick={() => run({ id: order.id, action: "release" })}>
+          Give back
+        </button>
+      )}
+      {!riders.some((r) => r.isActive) && <p className="text-sm text-neutral-500">Add a rider under Riders first.</p>}
     </>
   );
 }
@@ -93,7 +88,7 @@ export default function BoardClient() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Deliveries" description="Take an open order, assign a rider and follow it to the door." />
+      <AdminPageHeader title="Deliveries" description="Assign a rider to an open order to make it yours. The first company to assign gets it." />
 
       <div className="rounded-2xl border border-neutral-100 bg-white px-5 pt-4 sm:px-6">
         <div className="relative">
