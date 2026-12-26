@@ -34,6 +34,8 @@ export default function DispatchClient() {
   const list = companies.data?.data;
   const all = accounts.data?.data;
 
+  console.log("Dispatch companies", list);
+
   const addCompany = () =>
     openDialog(
       ({ close }) => (
@@ -99,7 +101,7 @@ export default function DispatchClient() {
       ) : !list || !all ? (
         <div role="status" aria-label="Loading" className="h-32 animate-pulse rounded-2xl bg-white" />
       ) : (
-        list.map((c) => {
+        list?.map((c) => {
           const rows = all.filter((a) => a.dispatchCompanyId === c.id);
           const hasOwner = rows.some((r) => r.dispatchOwner && r.isActive);
           return (

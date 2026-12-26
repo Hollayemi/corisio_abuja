@@ -77,7 +77,7 @@ export const API_ROUTES = {
     summary: "/admin/overview",
     topProducts: "/admin/overview/top-products",
   },
-  superAdmin: {
+ superAdmin: {
     overview: "/super-admin/overview",
     users: "/super-admin/users",
     user: (id: string) => `/super-admin/users/${id}`,
@@ -98,7 +98,8 @@ export const API_ROUTES = {
     refundReject: (id: string) => `/super-admin/refunds/${id}/reject`,
     dispatchAccounts: "/super-admin/dispatch/accounts",
     dispatchAccount: (id: string) => `/super-admin/dispatch/accounts/${id}`,
-    dispatchBalances: "/super-admin/dispatch/balances",
+    dispatchCompanies: "/super-admin/dispatch/companies",
+    dispatchCompany: (id: string) => `/super-admin/dispatch/companies/${id}`,
     dispatchPayouts: "/super-admin/dispatch/payouts",
     dispatchPayoutsSummary: "/super-admin/dispatch/payouts/summary",
     dispatchPayout: (id: string) => `/super-admin/dispatch/payouts/${id}`,
