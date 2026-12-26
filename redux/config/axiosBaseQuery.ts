@@ -8,7 +8,7 @@ import { locationHeaders } from "@/lib/location/store";
 
 export const axiosInstance = axios.create({
   // Same-origin proxy: it holds the token (see app/api/backend)
-  baseURL: "/api/backend",
+  baseURL: "/api",
   timeout: 15_000,
   // No default Content-Type — axios sets it per request.
   // JSON → application/json. FormData → multipart/form-data; boundary=...
