@@ -31,7 +31,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 sm:grid-cols-[140px_minmax(0,1fr)]">
       <dt className="text-neutral-500">{label}</dt>
-      <dd className="break-words text-neutral-900">{children}</dd>
+      <dd className="wrap-break-word text-neutral-900">{children}</dd>
     </div>
   );
 }
