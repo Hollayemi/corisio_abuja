@@ -139,7 +139,7 @@ export default function DispatchClient() {
                 <p className="py-4 text-sm text-neutral-500">No accounts yet. The first one you create is the owner.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] text-left">
+                  <table className="w-full min-w-170 text-left">
                     <caption className="sr-only">{c.name} accounts</caption>
                     <thead>
                       <tr>
