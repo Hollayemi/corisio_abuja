@@ -222,7 +222,7 @@ function ProfileForm({ profile, roles }: { profile: AdminProfile; roles: AdminSe
         <Row
           label="Role"
           htmlFor={ids.role}
-          hint={profile.canChangeRole ? undefined : "Only a Super Admin can change roles."}
+          hint={profile.canChangeRole ? undefined : "Your role can't be changed here."}
         >
           <div className="relative">
             <select

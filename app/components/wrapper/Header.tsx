@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import AccountButton from "@/app/components/ui/AccountButton";
+import NotificationBell from "@/app/components/notifications/NotificationBell";
 import useOpenAuth from "@/app/components/auth/useOpenAuth";
 import useOpenCart from "@/app/components/cart/useOpenCart";
 import { useAuth } from "@/lib/auth/hooks";
@@ -243,6 +244,7 @@ export default function Header() {
             <div className="flex items-center gap-2.5 lg:justify-self-end">
               {signedIn && (
                 <>
+                  <NotificationBell className="text-white hover:text-corisio-yellow" />
                   {/* <HeaderIconLink href="/wishlist" label="Wishlist" icon="heart" />
                   <HeaderIconLink href="/loyalty" label="Loyalty points" icon="gem" /> */}
                   <div className="hidden sm:block">

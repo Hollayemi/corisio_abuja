@@ -7,6 +7,7 @@ export function deskNav(isOwner: boolean): AdminNavConfig {
     home: DISPATCH_PATH,
     signInPath: DISPATCH_AUTH_PATH,
     hideSearch: true,
+    settings: { label: "My account", href: `${DISPATCH_PATH}/account`, icon: "settings" },
     sections: [
       {
         label: "Dispatch",
@@ -25,5 +26,6 @@ export const riderNav: AdminNavConfig = {
   home: RIDER_PATH,
   signInPath: DISPATCH_AUTH_PATH,
   hideSearch: true,
+  settings: { label: "My account", href: `${RIDER_PATH}/account`, icon: "settings" },
   sections: [{ label: "Deliveries", items: [{ label: "My deliveries", href: RIDER_PATH, icon: "delivery" }] }],
 };

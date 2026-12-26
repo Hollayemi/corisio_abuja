@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { FormEvent } from "react";
 import { siteConfig } from "@/app/config/site";
-import { notify } from "@/lib/notify";
+import NotificationBell from "@/app/components/notifications/NotificationBell";
 import AdminIcon from "./AdminIcon";
 import UserMenu, { type AdminUser } from "./UserMenu";
 
@@ -97,19 +97,7 @@ export default function AdminHeader({
       )}
 
       <div className="ml-auto flex items-center gap-4 sm:gap-7 lg:pr-9">
-        <button
-          type="button"
-          onClick={() =>
-            notify.info("You're all caught up", {
-              message: "New notifications will show up here.",
-              id: "admin-bell",
-            })
-          }
-          aria-label="Notifications"
-          className="rounded-lg p-1.5 text-neutral-700 transition hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-corisio-blue"
-        >
-          <AdminIcon name="bell" className="size-6" />
-        </button>
+        <NotificationBell className="text-neutral-700 hover:bg-neutral-100" />
 
         <UserMenu user={user} settingsHref={settingsHref} signInPath={signInPath} />
       </div>

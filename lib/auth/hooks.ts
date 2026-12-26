@@ -23,6 +23,7 @@ import type {
   User,
 } from "@/redux/types";
 import { endSession, readSession, sessionChanged, subscribeSession } from "./token";
+import { disablePush } from "@/lib/push";
 
 /**
  * Auth hooks, built on the RTK Query endpoints in redux/slices/authApi.ts.
@@ -81,7 +82,11 @@ export function useRefreshUser() {
 
 /** Returns a function that signs out. */
 export function useLogout() {
-  return useCallback(() => endSession(), []);
+  return useCallback(async () => {
+    // The next person on this browser mustn't get this account's notifications
+    await disablePush();
+    await endSession();
+  }, []);
 }
 
 /* ------------------------------------------------------------------ */

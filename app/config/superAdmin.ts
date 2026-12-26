@@ -62,7 +62,11 @@ export function superAdminNav(user: User): AdminNavConfig {
     sections: SECTIONS.map((s) => ({
       label: s.label,
       items: s.items.filter((i) => hasPermission(user, i.permission)).map(strip),
-    })).filter((s) => s.items.length > 0),
+    }))
+      .filter((s) => s.items.length > 0)
+      .concat({ label: "You", items: [{ label: "My account", href: `${P}/account`, icon: "settings" }] }),
+    // The profile menu's "Settings" is the person's own; platform settings stay in the sidebar
+    accountHref: `${P}/account`,
     settings: strip(SETTINGS),
   };
 }

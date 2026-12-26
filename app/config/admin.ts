@@ -17,6 +17,8 @@ export type AdminNavConfig = {
   signInPath: string;
   sections: { label: string; items: AdminNavItem[] }[];
   settings?: AdminNavItem;
+  /** Where the profile menu's "Settings" goes, when it isn't the sidebar's settings item. */
+  accountHref?: string;
   /** The top bar's product/customer search. Off for dashboards that have neither. */
   hideSearch?: boolean;
 };
