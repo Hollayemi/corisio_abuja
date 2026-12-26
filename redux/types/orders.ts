@@ -49,15 +49,40 @@ export type OrderRating = {
   submittedAt: string;
 };
 
-/** Row shape for the list — no items/track, so the list stays light. */
+export type OrderStage =
+  | "awaiting-payment"
+  | "preparing"
+  | "on-the-way"
+  | "delivered"
+  | "cancelled"
+  | "returned"
+  | "refunded";
+
+/** One card on the orders page, the body of each row in GET /orders. */
 export type OrderSummary = {
   id: string;
   orderNumber: string;
   placedAt: string;
+  deliveredAt: string | null;
   status: OrderStatus;
+  stage: OrderStage;
   deliveryType: DeliveryType;
+  deliveryAddress: string;
+  deliveryWindow: string | null;
+  store: { name: string; slug: string };
   itemsCount: number;
+  items: (OrderItem & { variantLabel?: string; lineTotal: number })[];
   itemsTotal: number;
+  discount: number;
+  deliveryFee: number;
+  total: number;
+  paid: boolean;
+  awaitingPayment: boolean;
+  expiresAt: string | null;
+  paymentUrl: string | null;
+  deliveryCode: string | null;
+  picker: { id: string | null; name: string; phone: string } | null;
+  pickupCode: string | null;
 };
 
 /** Full detail, e.g. the body of GET /orders/:id. */
@@ -102,7 +127,7 @@ export type OrderDetail = {
 
 export type ListOrdersRequest = {
   /** Convenience filter matching the page's two tabs. Omit for both. */
-  tab?: "orders" | "cancelled";
+  tab?: "current" | "unpaid" | "completed" | "cancelled" | "all";
   /** Fine-grained filter; ignored if `tab` is also set. */
   status?: OrderStatus[];
   page?: number;

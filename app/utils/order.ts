@@ -2,20 +2,20 @@
 
 import type { OrderDetail, OrderItem, OrderStatus } from "@/redux/types";
 
-/** Which of the two page tabs an order lives under. */
-export type OrdersTab = "orders" | "cancelled";
+export const ORDERS_TABS = [
+  { value: "all", label: "All orders" },
+  { value: "current", label: "Current" },
+  { value: "completed", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "unpaid", label: "Unpaid" },
+] as const;
 
-export function tabForStatus(status: OrderStatus): OrdersTab {
-  return status === "cancelled" || status === "returned" ? "cancelled" : "orders";
-}
-
+export type OrdersTab = (typeof ORDERS_TABS)[number]["value"];
 
 export function formatOrderId(order: { orderNumber: string }): string {
   return `#${order.orderNumber}`;
 }
 
-// "en-US" gives the "Sep 12, 2026" / "2:15PM" ordering used in the design,
-// regardless of the server/browser's own locale.
 const dateFmt = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -29,22 +29,18 @@ const timeFmt = new Intl.DateTimeFormat("en-US", {
   hour12: true,
 });
 
-/** 2026-09-12T14:15:00Z -> "Sep 12, 2026" */
 export function formatOrderDate(iso: string): string {
   return dateFmt.format(new Date(iso));
 }
 
-/** 2026-09-12T14:15:00Z -> "2:15PM" */
 export function formatOrderTime(iso: string): string {
   return timeFmt.format(new Date(iso)).replace(" ", "").toUpperCase();
 }
 
-/** 2026-09-12T14:15:00Z -> "Sep 12, 2026 – 2:15PM" */
 export function formatOrderDateTime(iso: string): string {
   return `${formatOrderDate(iso)} – ${formatOrderTime(iso)}`;
 }
 
-/** Track-step timestamps are `occurredAt: string | null` — undefined until they happen. */
 export function formatStepMonth(occurredAt: string | null): string | undefined {
   return occurredAt ? monthFmt.format(new Date(occurredAt)) : undefined;
 }

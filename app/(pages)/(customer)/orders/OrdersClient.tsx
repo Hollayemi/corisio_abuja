@@ -10,10 +10,9 @@ import {
   useListOrdersQuery,
   useRateOrderMutation,
 } from "@/redux/slices/ordersApi";
-import EmptyOrderState from "./components/EmptyOrderState";
 import OrderDetail from "./components/OrderDetail";
 import OrderList from "./components/OrderList";
-import { tabForStatus, type OrdersTab } from "@/app/utils/order";
+import type { OrdersTab } from "@/app/utils/order";
 import OrderDetailSkeleton from "./components/OrderDetailSkeleton";
 import { ArrowLeft } from "lucide-react";
 
@@ -30,11 +29,16 @@ export default function OrdersClient({
   const [tab, setTab] = useState<OrdersTab>(initialTab);
   const [selectedId, setSelectedId] = useState<string | undefined>(initialOrderId);
 
+  const [page, setPage] = useState(1);
+  // currentData is empty while another tab or page loads, so old cards never show under the new tab
   const {
-    currentData: currentList,
+    currentData: listData,
+    isFetching: isListFetching,
     isError: isListError,
-  } = useListOrdersQuery({ tab }, { pollingInterval: 30_000, refetchOnMountOrArgChange: true });
-  const orders = currentList?.data.orders ?? [];
+    refetch,
+  } = useListOrdersQuery({ tab, page }, { pollingInterval: 30_000, refetchOnMountOrArgChange: true });
+  const orders = listData?.data.orders ?? [];
+  const totalPages = listData?.data.totalPages ?? 1;
 
   const {
     currentData: orderData,
@@ -49,17 +53,6 @@ export default function OrdersClient({
   const selectedOrder = orderData?.data;
 
   const [rateOrder, { isLoading: isRating }] = useRateOrderMutation();
-
-  // Deep-linking straight to ?order=ID (no ?tab=) doesn't know up front which
-  // tab that order lives under. Once its detail arrives, correct the tab to
-  // match — adjusted during render (not an effect), per React's guidance on
-  // adjusting state when a prop/derived value changes.
-  const [lastSeenOrderId, setLastSeenOrderId] = useState<string | undefined>(undefined);
-  if (selectedOrder && selectedOrder.id !== lastSeenOrderId) {
-    setLastSeenOrderId(selectedOrder.id);
-    const expectedTab = tabForStatus(selectedOrder.status);
-    if (expectedTab !== tab) setTab(expectedTab);
-  }
 
   const dispatch = useAppDispatch();
   const cartHydrated = useAppSelector((s) => s.cart.hydrated);
@@ -81,7 +74,7 @@ export default function OrdersClient({
 
   function syncUrl(nextTab: OrdersTab, nextOrderId?: string) {
     const params = new URLSearchParams();
-    if (nextTab === "cancelled") params.set("tab", "cancelled");
+    if (nextTab !== "current") params.set("tab", nextTab);
     if (nextOrderId) params.set("order", nextOrderId);
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
@@ -89,6 +82,7 @@ export default function OrdersClient({
 
   function handleTabChange(nextTab: OrdersTab) {
     setTab(nextTab);
+    setPage(1);
     setSelectedId(undefined);
     syncUrl(nextTab, undefined);
   }
@@ -96,6 +90,7 @@ export default function OrdersClient({
   function handleSelect(id: string) {
     setSelectedId(id);
     syncUrl(tab, id);
+    window.scrollTo({ top: 0 });
   }
 
   function handleBack() {
@@ -115,52 +110,51 @@ export default function OrdersClient({
     }
   }
 
-  return (
-    <div className="grid gap-8 lg:grid-cols-[350px_minmax(0,1fr)] lg:gap-10">
-      <div className={selectedId ? "hidden lg:block" : "block"}>
-        <OrderList
-          activeTab={tab}
-          onTabChange={handleTabChange}
-          orders={orders}
-          isLoading={!currentList && !isListError}
-          isError={isListError}
-          selectedId={selectedId}
-          onSelect={handleSelect}
-        />
-      </div>
-
-      <div className={selectedId ? "block" : "hidden lg:block"}>
-        {selectedId ? (
-          <>
-            <button
-              type="button"
-              onClick={handleBack}
-              className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-corisio-blue lg:hidden "
-            >
-              <ArrowLeft className="size-4" /> Back to orders
-            </button>
-            {!selectedOrder && isOrderFetching ? (
-              <OrderDetailSkeleton />
-            ) : isOrderError || !selectedOrder ? (
-              <p className="py-20 text-center text-sm text-neutral-500">
-                Couldn&rsquo;t load this order. Please try again.
-              </p>
-            ) : (
-              <OrderDetail
-                order={selectedOrder}
-                onSubmitRating={handleSubmitRating}
-                isRating={isRating}
-                // onCancelled={() => {
-                //   setTab("cancelled");
-                //   syncUrl("cancelled", selectedOrder.id);
-                // }}
-              />
-            )}
-          </>
+  if (selectedId) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-corisio-blue"
+        >
+          <ArrowLeft className="size-4" /> Back to orders
+        </button>
+        {!selectedOrder && isOrderFetching ? (
+          <OrderDetailSkeleton />
+        ) : isOrderError || !selectedOrder ? (
+          <p className="py-20 text-center text-sm text-neutral-500">Couldn&rsquo;t load this order. Please try again.</p>
         ) : (
-          <EmptyOrderState />
+          <OrderDetail order={selectedOrder} onSubmitRating={handleSubmitRating} isRating={isRating} />
         )}
       </div>
+    );
+  }
+
+  const pageButton = "min-h-11 rounded-lg border border-neutral-200 px-4 text-sm font-semibold text-neutral-700 disabled:opacity-40";
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <OrderList
+        activeTab={tab}
+        onTabChange={handleTabChange}
+        orders={orders}
+        isLoading={isListFetching && !listData}
+        isError={isListError}
+        onRetry={refetch}
+        onSelect={handleSelect}
+      />
+      {totalPages > 1 && (
+        <nav aria-label="Order pages" className="mt-6 flex items-center justify-between gap-3">
+          <button type="button" className={pageButton} disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            Newer
+          </button>
+          <span className="text-sm text-neutral-500">Page {page} of {totalPages}</span>
+          <button type="button" className={pageButton} disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+            Older
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

@@ -39,11 +39,11 @@ export const canAccessDashboard = (user?: User | null) => hasStore(user);
  */
 export function homePathFor(user?: User | null): string | null {
   if (!user) return null;
+  if (canAccessDashboard(user)) return DASHBOARD_PATH;
   if (canAccessSuperAdmin(user)) return SUPER_ADMIN_PATH;
   if (isRider(user)) return RIDER_PATH;
   if (isDeskUser(user)) return DISPATCH_PATH;
   if (needsStoreSetup(user)) return STORE_SETUP_PATH;
-  if (canAccessDashboard(user)) return DASHBOARD_PATH;
   return null;
 }
 

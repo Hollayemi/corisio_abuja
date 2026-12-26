@@ -1,36 +1,39 @@
 "use client";
 
+import Link from "next/link";
+import { ORDERS_TABS, type OrdersTab } from "@/app/utils/order";
 import type { OrderSummary } from "@/redux/types";
-import { formatOrderDate, formatOrderId, type OrdersTab } from "@/app/utils/order";
-import StatusBadge from "./StatusBadge";
+import OrderCard from "./OrderCard";
 
-const TABS: { value: OrdersTab; label: string }[] = [
-  { value: "orders", label: "Orders" },
-  { value: "cancelled", label: "Cancelled / Returned" },
-];
+const EMPTY: Record<OrdersTab, string> = {
+  current: "You have no orders on the way.",
+  unpaid: "Nothing is waiting for payment.",
+  completed: "No delivered orders yet.",
+  cancelled: "No cancelled or returned orders.",
+  all: "You haven’t placed an order yet.",
+};
 
 export default function OrderList({
   activeTab,
   onTabChange,
   orders,
-  isLoading = false,
-  isError = false,
-  selectedId,
+  isLoading,
+  isError,
+  onRetry,
   onSelect,
 }: {
   activeTab: OrdersTab;
   onTabChange: (tab: OrdersTab) => void;
   orders: OrderSummary[];
-  isLoading?: boolean;
-  isError?: boolean;
-  selectedId?: string;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
   onSelect: (id: string) => void;
 }) {
   return (
     <div>
-      {/* Tabs */}
-      <div role="tablist" aria-label="Order status" className="flex border-b border-neutral-200">
-        {TABS.map((tab) => {
+      <div role="tablist" aria-label="Order status" className="flex gap-1 overflow-x-auto rounded-xl bg-neutral-100 p-1 sm:inline-flex">
+        {ORDERS_TABS.map((tab) => {
           const active = tab.value === activeTab;
           return (
             <button
@@ -39,78 +42,37 @@ export default function OrderList({
               role="tab"
               aria-selected={active}
               onClick={() => onTabChange(tab.value)}
-              className={`relative -mb-px whitespace-nowrap px-1 pb-3 text-sm font-semibold transition-colors first:mr-8 focus-visible:outline-none ${
-                active ? "text-corisio-yellow" : "text-neutral-400 hover:text-neutral-600"
+              className={`min-h-10 shrink-0 whitespace-nowrap rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-corisio-blue ${
+                active ? "bg-white text-corisio-blue shadow-sm" : "text-neutral-500 hover:text-neutral-800"
               }`}
             >
               {tab.label}
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-px left-0 h-0.5 w-full rounded-full bg-corisio-blue"
-                />
-              )}
             </button>
           );
         })}
       </div>
 
-      {/* List */}
-      {isLoading ? (
-        <ul className="mt-1 flex flex-col gap-1">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <li key={i} className="animate-pulse rounded-xl px-3 py-4">
-              <div className="h-3.5 w-2/3 rounded bg-neutral-200" />
-              <div className="mt-2 h-3 w-1/2 rounded bg-neutral-200" />
-            </li>
-          ))}
-        </ul>
-      ) : isError ? (
-        <p className="py-10 text-center text-sm text-neutral-400">
-          Couldn&rsquo;t load orders. Please try again.
-        </p>
-      ) : orders.length === 0 ? (
-        <p className="py-10 text-center text-sm text-neutral-400">
-          No orders here yet.
-        </p>
-      ) : (
-        <ul className="mt-1 flex flex-col">
-          {orders.map((order) => {
-            const selected = order.id === selectedId;
-            return (
-              <li key={order.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(order.id)}
-                  aria-current={selected ? "true" : undefined}
-                  className={`flex w-full items-start justify-between gap-3 rounded-xl px-3 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corisio-blue ${
-                    selected ? "bg-[#faf1e6]" : "hover:bg-neutral-50"
-                  }`}
-                >
-                  <span>
-                    <span
-                      className={`block text-sm font-semibold ${
-                        selected ? "text-corisio-yellow" : "text-neutral-900"
-                      }`}
-                    >
-                      Order {formatOrderId(order)}
-                    </span>
-                    <span
-                      className={`mt-1 block text-xs ${
-                        selected ? "text-corisio-yellow/70" : "text-neutral-400"
-                      }`}
-                    >
-                      {formatOrderDate(order.placedAt)} · {order.itemsCount} items
-                    </span>
-                  </span>
-
-                  <StatusBadge status={order.status} className="mt-0.5 shrink-0" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <div className="mt-5 space-y-5">
+        {isLoading ? (
+          [0, 1].map((i) => <div key={i} aria-hidden="true" className="h-72 animate-pulse rounded-2xl bg-neutral-100" />)
+        ) : isError ? (
+          <p role="alert" className="py-16 text-center text-sm text-neutral-600">
+            Couldn’t load your orders.{" "}
+            <button type="button" onClick={onRetry} className="font-semibold text-corisio-blue underline">
+              Try again
+            </button>
+          </p>
+        ) : orders.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-neutral-200 px-6 py-16 text-center">
+            <p className="text-sm text-neutral-600">{EMPTY[activeTab]}</p>
+            <Link href="/shop" className="mt-3 inline-block text-sm font-semibold text-corisio-blue hover:underline">
+              Start shopping
+            </Link>
+          </div>
+        ) : (
+          orders.map((order) => <OrderCard key={order.id} order={order} onOpen={() => onSelect(order.id)} />)
+        )}
+      </div>
     </div>
   );
 }

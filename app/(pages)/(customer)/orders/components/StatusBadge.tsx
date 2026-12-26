@@ -16,7 +16,7 @@ const STYLES: Record<OrderStatus, string> = {
 
 function StatusIcon({ status, className }: { status: OrderStatus; className?: string }) {
   if (status === "in-progress") return <ProgressDotsIcon className={className} />;
-  if (status === "delivered") return <CheckCircleIcon className={className} />;
+  if (status === "delivered" || status === "completed") return <CheckCircleIcon className={className} />;
   return <XCircleIcon className={className} />;
 }
 
