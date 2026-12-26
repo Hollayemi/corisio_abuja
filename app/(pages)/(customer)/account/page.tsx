@@ -23,7 +23,7 @@ export default async function AccountPage({
   const sp = await searchParams;
   const tabParam = first(sp.tab);
   const initialTab: AccountTab =
-    tabParam === "address" ? "address" : tabParam === "support" ? "support" : "personal";
+    tabParam === "address" || tabParam === "pickers" || tabParam === "support" ? tabParam : "personal";
 
   return (
     <div>

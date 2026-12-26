@@ -9,6 +9,7 @@ import { formatOrderDateTime, formatOrderId, getUnitLabel } from "@/app/utils/or
 import StatusBadge from "./StatusBadge";
 import TrackTimeline from "./TrackTimeline";
 import OrderNotices from "./OrderNotices";
+import PickerCard from "./PickerCard";
 
 function CopyOrderId({ order }: { order: OrderDetailData }) {
   const [copied, setCopied] = useState(false);
@@ -93,6 +94,8 @@ export default function OrderDetail({
       </div>
 
       <OrderNotices order={order} />
+
+      <PickerCard key={order.id} order={order} />
 
       {/* Items */}
       <ul className="mt-6 flex flex-col gap-5">

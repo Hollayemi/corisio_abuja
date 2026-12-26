@@ -174,6 +174,10 @@ export type AdminOrderDetail = Omit<AdminOrderSummary, "customer"> & {
   total: number;
 
 
+  deliveryType: "DELIVERY" | "PICKUP";
+  picker: { name: string; phone: string } | null;
+  canVerifyPickup: boolean;
+
   allowedNextStatuses: AdminOrderUpdatableStatus[];
   /** False once it's delivered or already cancelled. Drives the "Cancel Order" button. */
   canCancel: boolean;

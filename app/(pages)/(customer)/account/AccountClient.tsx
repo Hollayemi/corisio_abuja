@@ -7,6 +7,7 @@ import Sidebar from "./components/Sidebar";
 import SupportHelpPanel from "./components/SupportHelpPanel";
 import PersonalInformationPanel from "./components/PersonalInformationPanel";
 import ManageAddressPanel from "./components/ManageAddressPanel";
+import PickersPanel from "./components/PickersPanel";
 
 export default function AccountClient({ initialTab }: { initialTab: AccountTab }) {
   const router = useRouter();
@@ -28,6 +29,7 @@ export default function AccountClient({ initialTab }: { initialTab: AccountTab }
       <div>
         {tab === "personal" && <PersonalInformationPanel />}
         {tab === "address" && <ManageAddressPanel />}
+        {tab === "pickers" && <PickersPanel />}
         {tab === "support" && <SupportHelpPanel />}
       </div>
     </div>

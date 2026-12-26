@@ -1,4 +1,4 @@
-export type DispatchView = "to_assign" | "assigned" | "out" | "delivered";
+export type DispatchView = "open" | "to_assign" | "assigned" | "out" | "delivered";
 
 export type DispatchPlace = {
   name: string;
@@ -17,7 +17,9 @@ export type DispatchOrder = {
   pickedUpAt: string | null;
   deliveredAt: string | null;
   store: DispatchPlace;
-  receiver: DispatchPlace;
+  /** Null while the order is open: who it is for comes with taking it. */
+  receiver: DispatchPlace | null;
+  area: string | null;
   items: { name: string; quantity: number }[];
   rider: { id: string; name: string; phone: string | null } | null;
   failureReason: string | null;
@@ -36,6 +38,6 @@ export type Rider = {
   openDeliveries: number;
 };
 
-export type DispatchOverview = { toAssign: number; assigned: number; out: number; deliveredToday: number; activeRiders: number };
+export type DispatchOverview = { company: string; open: number; toAssign: number; assigned: number; out: number; deliveredToday: number; activeRiders: number };
 
 export type NewStaff = { name: string; email: string; phone: string; password: string; vehicle?: string };

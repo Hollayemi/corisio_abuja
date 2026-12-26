@@ -71,6 +71,8 @@ export type PlaceOrderRequest = {
   phone: string;
   deliveryMethod: string;
   promoCode?: string;
+  /** Pickup only: a saved picker who will collect. */
+  pickerId?: string;
 };
 
 export type OrderResponse = {

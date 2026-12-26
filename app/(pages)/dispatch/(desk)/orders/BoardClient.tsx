@@ -11,7 +11,8 @@ import { useDeskActionMutation, useGetDispatchBoardQuery, useListRidersQuery, ty
 import type { DispatchOrder, DispatchView, Rider } from "@/redux/types/dispatch";
 
 const TABS: { view: DispatchView; label: string; empty: string }[] = [
-  { view: "to_assign", label: "Need a rider", empty: "Paid delivery orders appear here." },
+  { view: "open", label: "Open", empty: "New paid delivery orders appear here until a company assigns a rider." },
+  { view: "to_assign", label: "Need a rider", empty: "Your orders waiting for another rider." },
   { view: "assigned", label: "Assigned", empty: "Orders waiting for their rider to collect." },
   { view: "out", label: "Out for delivery", empty: "Parcels on the road." },
   { view: "delivered", label: "Delivered", empty: "Completed deliveries." },
@@ -56,7 +57,7 @@ function Actions({ order, riders }: { order: DispatchOrder; riders: Rider[] }) {
       <select aria-label={`Rider for ${order.orderNumber}`} className={`${fieldClass} sm:w-64`} disabled={isLoading}
         value={order.rider?.id ?? ""}
         onChange={(e) => run(e.target.value ? { id: order.id, action: "assign", riderId: e.target.value } : { id: order.id, action: "unassign" })}>
-        <option value="">Choose a rider…</option>
+        <option value="">{order.receiver ? "Choose a rider…" : "Assign a rider to take it…"}</option>
         {riders.filter((r) => r.isActive).map((r) => (
           <option key={r.id} value={r.id}>{r.name} ({r.openDeliveries} open)</option>
         ))}
@@ -67,25 +68,32 @@ function Actions({ order, riders }: { order: DispatchOrder; riders: Rider[] }) {
           Mark picked up
         </button>
       )}
+      {/* No receiver means it's still open: nothing to give back. */}
+      {order.receiver && (
+        <button type="button" className={plainButton} disabled={isLoading} onClick={() => run({ id: order.id, action: "release" })}>
+          Give back
+        </button>
+      )}
+      {!riders.some((r) => r.isActive) && <p className="text-sm text-neutral-500">Add a rider under Riders first.</p>}
     </>
   );
 }
 
 export default function BoardClient() {
-  const [view, setView] = useState<DispatchView>("to_assign");
+  const [view, setView] = useState<DispatchView>("open");
   const [search, setSearch] = useState("");
-  const board = useGetDispatchBoardQuery({ view, search: search.trim() || undefined }, { pollingInterval: 20_000 });
+  const board = useGetDispatchBoardQuery({ view, search: search.trim() || undefined }, { pollingInterval: 10_000, refetchOnMountOrArgChange: true });
   const riders = useListRidersQuery(undefined, { pollingInterval: 60_000 });
   const data = board.currentData?.data;
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Deliveries" description="Every paid delivery order. Assign a rider and follow it to the door." />
+      <AdminPageHeader title="Deliveries" description="Assign a rider to an open order to make it yours. The first company to assign gets it." />
 
       <div className="rounded-2xl border border-neutral-100 bg-white px-5 pt-4 sm:px-6">
         <div className="relative">
           <AdminIcon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-          <input type="search" aria-label="Search deliveries" placeholder="Order number, receiver, phone or store"
+          <input type="search" aria-label="Search deliveries" placeholder={view === "open" ? "Order number or store" : "Order number, receiver, phone or store"}
             className="h-11 w-full rounded-xl bg-neutral-100 pl-11 pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-corisio-blue/30"
             value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>

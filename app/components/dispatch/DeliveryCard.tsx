@@ -46,7 +46,15 @@ export default function DeliveryCard({ order, children }: { order: DispatchOrder
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Place label="Pick up from" place={order.store} />
-        <Place label="Deliver to" place={order.receiver} />
+        {order.receiver ? (
+          <Place label="Deliver to" place={order.receiver} />
+        ) : (
+          <div className="min-w-0 text-sm">
+            <p className="text-xs font-medium text-neutral-500">Deliver to</p>
+            <p className="font-semibold text-neutral-900">{order.area ?? "Area not given"}</p>
+            <p className="text-neutral-600">Name, phone and address show once you assign a rider.</p>
+          </div>
+        )}
       </div>
       <p className="mt-4 text-sm text-neutral-600">
         {order.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}

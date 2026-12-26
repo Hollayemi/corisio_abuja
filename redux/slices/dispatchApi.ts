@@ -6,7 +6,7 @@ type Order = ApiSuccess<DispatchOrder>;
 
 export type DeskAction =
   | { id: string; action: "assign"; riderId: string }
-  | { id: string; action: "unassign" | "pickup" }
+  | { id: string; action: "unassign" | "pickup" | "release" }
   | { id: string; action: "failed" | "deliver-without-code"; reason: string };
 
 export type RiderAction =
@@ -14,7 +14,7 @@ export type RiderAction =
   | { id: string; action: "deliver"; code: string }
   | { id: string; action: "failed"; reason: string };
 
-/** Big Energy Logistics: the dispatch desk (/dispatch/*) and the rider's own list. */
+/** A dispatch company's desk (/dispatch/*) and the rider's own list. */
 export const dispatchApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
     getDispatchBoard: b.query<ApiSuccess<DispatchBoard>, { view: DispatchView; search?: string }>({

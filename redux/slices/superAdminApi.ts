@@ -5,7 +5,7 @@ import type {
   Paginated,
   SAActivityLog,
   SADispatchAccount,
-  SADispatchBalances,
+  SADispatchCompany,
   SAPayout,
   SARefund,
   SAPayoutSummary,
@@ -168,7 +168,7 @@ export const superAdminApi = baseApi.injectEndpoints({
       query: () => ({ url: R.dispatchAccounts }),
       providesTags: ["SA_Dispatch"],
     }),
-    createSADispatchAccount: b.mutation<ApiSuccess<SADispatchAccount[]>, NewStaff & { owner?: boolean }>({
+    createSADispatchAccount: b.mutation<ApiSuccess<SADispatchAccount[]>, NewStaff & { companyId: string; owner?: boolean }>({
       query: (data) => ({ url: R.dispatchAccounts, method: "POST", data }),
       invalidatesTags: ["SA_Dispatch", "SA_Activity"],
     }),
@@ -176,9 +176,17 @@ export const superAdminApi = baseApi.injectEndpoints({
       query: ({ id, ...data }) => ({ url: R.dispatchAccount(id), method: "PATCH", data }),
       invalidatesTags: ["SA_Dispatch", "SA_Activity"],
     }),
-    getSADispatchBalances: b.query<ApiSuccess<SADispatchBalances>, void>({
-      query: () => ({ url: R.dispatchBalances }),
-      providesTags: ["SA_Payout"],
+    listSADispatchCompanies: b.query<ApiSuccess<SADispatchCompany[]>, void>({
+      query: () => ({ url: R.dispatchCompanies }),
+      providesTags: ["SA_Dispatch", "SA_Payout"],
+    }),
+    createSADispatchCompany: b.mutation<ApiSuccess<null>, NewStaff & { companyName: string }>({
+      query: (data) => ({ url: R.dispatchCompanies, method: "POST", data }),
+      invalidatesTags: ["SA_Dispatch", "SA_Activity"],
+    }),
+    updateSADispatchCompany: b.mutation<ApiSuccess<null>, { id: string; isActive?: boolean }>({
+      query: ({ id, ...data }) => ({ url: R.dispatchCompany(id), method: "PATCH", data }),
+      invalidatesTags: ["SA_Dispatch", "SA_Activity"],
     }),
     getSADispatchPayoutSummary: b.query<ApiSuccess<SAPayoutSummary>, void>({
       query: () => ({ url: R.dispatchPayoutsSummary }),
@@ -286,7 +294,9 @@ export const {
   useListSADispatchAccountsQuery,
   useCreateSADispatchAccountMutation,
   useUpdateSADispatchAccountMutation,
-  useGetSADispatchBalancesQuery,
+  useListSADispatchCompaniesQuery,
+  useCreateSADispatchCompanyMutation,
+  useUpdateSADispatchCompanyMutation,
   useGetSADispatchPayoutSummaryQuery,
   useListSADispatchPayoutsQuery,
   useGetSADispatchPayoutQuery,

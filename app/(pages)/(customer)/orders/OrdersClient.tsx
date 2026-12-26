@@ -31,19 +31,21 @@ export default function OrdersClient({
   const [selectedId, setSelectedId] = useState<string | undefined>(initialOrderId);
 
   const {
-    data: listData,
-    isLoading: isListLoading,
-    isFetching: isListFetching,
+    currentData: currentList,
     isError: isListError,
-  } = useListOrdersQuery({ tab });
-  const orders = listData?.data.orders ?? [];
+  } = useListOrdersQuery({ tab }, { pollingInterval: 30_000, refetchOnMountOrArgChange: true });
+  const orders = currentList?.data.orders ?? [];
 
   const {
-    data: orderData,
-    isLoading: isOrderLoading,
+    currentData: orderData,
     isFetching: isOrderFetching,
     isError: isOrderError,
-  } = useGetOrderQuery(selectedId ?? "", { skip: !selectedId });
+  } = useGetOrderQuery(selectedId ?? "", {
+    skip: !selectedId,
+    // Keeps the tracker up to date while the order is on its way.
+    pollingInterval: 15_000,
+    refetchOnMountOrArgChange: true,
+  });
   const selectedOrder = orderData?.data;
 
   const [rateOrder, { isLoading: isRating }] = useRateOrderMutation();
@@ -120,7 +122,7 @@ export default function OrdersClient({
           activeTab={tab}
           onTabChange={handleTabChange}
           orders={orders}
-          isLoading={isListLoading || isListFetching}
+          isLoading={!currentList && !isListError}
           isError={isListError}
           selectedId={selectedId}
           onSelect={handleSelect}
@@ -137,7 +139,7 @@ export default function OrdersClient({
             >
               <ArrowLeft className="size-4" /> Back to orders
             </button>
-            {isOrderLoading || isOrderFetching ? (
+            {!selectedOrder && isOrderFetching ? (
               <OrderDetailSkeleton />
             ) : isOrderError || !selectedOrder ? (
               <p className="py-20 text-center text-sm text-neutral-500">
@@ -148,6 +150,10 @@ export default function OrdersClient({
                 order={selectedOrder}
                 onSubmitRating={handleSubmitRating}
                 isRating={isRating}
+                // onCancelled={() => {
+                //   setTab("cancelled");
+                //   syncUrl("cancelled", selectedOrder.id);
+                // }}
               />
             )}
           </>

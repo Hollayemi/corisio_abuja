@@ -88,6 +88,9 @@ export type OrderDetail = {
   paymentUrl: string | null;
   /** The customer gives this to the rider. Delivery orders only, until delivered. */
   deliveryCode: string | null;
+  picker: { id: string | null; name: string; phone: string } | null;
+  /** One-time code the picker gives the store. Paid, uncollected orders only. */
+  pickupCode: string | null;
   refundStatus: "requested" | "processing" | "processed" | "failed" | "rejected" | null;
 };
 

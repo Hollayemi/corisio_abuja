@@ -247,7 +247,7 @@ export default function PayoutsClient({ initialStatus, initialSource }: { initia
     <div className="space-y-6">
       <AdminPageHeader title="Payouts" description="Money stores and the dispatch company have asked to withdraw. Approve, pay by bank transfer, then record the reference." />
       <div role="tablist" aria-label="Whose payouts" className="flex gap-6 border-b border-neutral-200">
-        {([["stores", "Stores"], ["dispatch", "Dispatch company"]] as const).map(([key, label]) => (
+        {([["stores", "Stores"], ["dispatch", "Dispatch companies"]] as const).map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={source === key} onClick={() => setSource(key)}
             className={`-mb-px border-b-2 pb-3 text-sm font-medium ${source === key ? "border-corisio-blue text-corisio-blue" : "border-transparent text-neutral-500 hover:text-neutral-800"}`}>
             {label}
