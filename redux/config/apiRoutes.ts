@@ -4,6 +4,7 @@ export const API_ROUTES = {
     login: "/auth/login",
     register: "/auth/register",
     google: "/auth/google",
+    twoFactor: "/auth/two-factor",
     forgotPassword: "/auth/forgot-password",
     resetPassword: "/auth/reset-password",
   },

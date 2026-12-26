@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  useEffect,
+  useCallback,
   useId,
   useRef,
   useState,
@@ -162,11 +162,26 @@ export function SelectField({
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // bumped to 5MB — 300KB is too tight for multiple
-const ACCEPTED_IMAGE_TYPES = "image/svg+xml,image/png,image/jpeg,image/gif,image/webp";
+const ACCEPTED_IMAGE_TYPES = "image/png,image/jpeg,image/gif,image/webp";
+
+/** Local preview of a chosen file. The object URL lives exactly as long as the <img>. */
+function FilePreview({ file }: { file: File }) {
+  const attach = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (!img) return;
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      return () => URL.revokeObjectURL(url);
+    },
+    [file],
+  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={attach} alt={file.name} className="size-full object-cover" />;
+}
 
 export function ImageUploadField({
   label = "Images",
-  hint = "SVG, PNG, JPG, GIF or WebP — up to 5MB each",
+  hint = "PNG, JPG, GIF or WebP — up to 5MB each",
   value,
   onChange,
   error,
@@ -183,27 +198,6 @@ export function ImageUploadField({
 }) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [previews, setPreviews] = useState<string[]>([]);
-
-  // Revoke old previews whenever the value changes
-  useEffect(() => {
-    // Clean up previous object URLs
-    return () => {
-      previews.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [previews]);
-
-  // Rebuild previews from the current File[] value
-  useEffect(() => {
-    if (!Array.isArray(value) || value.length === 0) {
-      setPreviews([]);
-      return;
-    }
-    const urls = value.map((file) => URL.createObjectURL(file)) || [];
-    setPreviews(urls);
-    return () => urls.forEach((url) => URL.revokeObjectURL(url));
-  }, [value]);
-
   function handleFiles(incoming: FileList | null) {
     if (!incoming?.length) return;
 
@@ -259,16 +253,14 @@ export function ImageUploadField({
         </button>
 
         {/* Preview grid */}
-        {previews.length > 0 && (
+        {value.length > 0 && (
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-            {previews.map((src, i) => (
+            {value.map((file, i) => (
               <div
-                key={`${value[i]?.name}-${i}`}
+                key={`${file.name}-${i}`}
                 className="group relative aspect-square overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100"
               >
-                {/* Local preview — not a remote src */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={value[i]?.name ?? ""} className="size-full object-cover" />
+                <FilePreview file={file} />
 
                 <button
                   type="button"

@@ -9,6 +9,7 @@ import type {
   RegisterRequest,
   ResetPasswordRequest,
   StoreSummary,
+  TwoFactorRequest,
   User,
 } from "../types";
 import baseApi from "./baseApi";
@@ -33,11 +34,30 @@ export const authApi = baseApi.injectEndpoints({
     }),
 
     login: builder.mutation<ApiSuccess<AuthPayload>, LoginRequest>({
-      query: (body) => ({ url: API_ROUTES.auth.login, method: "POST", data: body }),
+      query: (body) => ({
+        url: API_ROUTES.auth.login,
+        method: "POST",
+        data: body,
+        headers: { "X-Remember": body.rememberMe === false ? "0" : "1" },
+      }),
     }),
 
     googleLogin: builder.mutation<ApiSuccess<AuthPayload>, GoogleRequest>({
-      query: (body) => ({ url: API_ROUTES.auth.google, method: "POST", data: body }),
+      query: (body) => ({
+        url: API_ROUTES.auth.google,
+        method: "POST",
+        data: body,
+        headers: { "X-Remember": "1" },
+      }),
+    }),
+
+    verifyTwoFactor: builder.mutation<ApiSuccess<AuthPayload>, TwoFactorRequest>({
+      query: ({ rememberMe, ...body }) => ({
+        url: API_ROUTES.auth.twoFactor,
+        method: "POST",
+        data: body,
+        headers: { "X-Remember": rememberMe === false ? "0" : "1" },
+      }),
     }),
 
     forgotPassword: builder.mutation<ApiSuccess<unknown>, ForgotPasswordRequest>({
@@ -65,6 +85,7 @@ export const {
   useRegisterMutation,
   useLoginMutation,
   useGoogleLoginMutation,
+  useVerifyTwoFactorMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useCreateStoreMutation,

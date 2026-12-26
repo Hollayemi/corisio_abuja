@@ -124,9 +124,9 @@ export default function ProductPurchase({
     }
 
     if (kind === "mail") {
-      window.location.href = `mailto:?subject=${encodeURIComponent(
-        product.name,
-      )}&body=${encodeURIComponent(url)}`;
+      window.location.assign(
+        `mailto:?subject=${encodeURIComponent(product.name)}&body=${encodeURIComponent(url)}`,
+      );
       return;
     }
 

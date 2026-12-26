@@ -182,7 +182,7 @@ export function CategoryListDialog({ close }: { close: () => void }) {
               </tr>
             </thead>
             <tbody>
-              {categories.map((category: any) => (
+              {categories.map((category) => (
                 <CategoryRow key={category.id} category={category} />
               ))}
             </tbody>

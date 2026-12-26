@@ -3,13 +3,7 @@
 import Link from "next/link";
 import { GemIcon, HeartIcon, UserIcon } from "./icons";
 import { useAuth, useLogout } from "@/lib/auth/hooks";
-import {
-  canAccessDashboard,
-  DASHBOARD_PATH,
-  hasStore,
-  needsStoreSetup,
-  STORE_SETUP_PATH,
-} from "@/lib/auth/staff";
+import { hasStore, homePathFor, needsStoreSetup } from "@/lib/auth/staff";
 import useOpenAuth from "../auth/useOpenAuth";
 
 const base =
@@ -74,9 +68,9 @@ export default function AccountButton({
           >
             My Orders
           </Link>
-          {(needsStoreSetup(user) || canAccessDashboard(user)) && (
+          {homePathFor(user) && (
             <Link
-              href={needsStoreSetup(user) ? STORE_SETUP_PATH : DASHBOARD_PATH}
+              href={homePathFor(user)!}
               onClick={onAction}
               className="block rounded-md px-3 py-2 text-sm hover:bg-neutral-50"
             >

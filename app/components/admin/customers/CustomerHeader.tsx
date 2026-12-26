@@ -2,54 +2,18 @@
 
 import Link from "next/link";
 import AdminIcon from "@/app/components/admin/layout/AdminIcon";
-import { ConfirmDialog } from "@/app/components/admin/ConfirmDialog";
 import { CustomerAvatar } from "@/app/components/admin/orders/CustomerAvatar";
-import { useDialog } from "@/app/components/dialog/DialogProvider";
-import { notify } from "@/lib/notify";
-import { getErrorMessage } from "@/redux/config/errors";
-import { useUpdateAdminCustomerStatusMutation } from "@/redux/slices/adminCustomersApi";
 import type { AdminCustomerDetail } from "@/redux/types";
 
 export type CustomerHeaderProps = {
   customer: AdminCustomerDetail;
 };
 
-/** Back link, avatar, name, email and the Suspend / Reactivate button. */
+/**
+ * Back link, avatar, name and email. Suspending a shopper affects their whole Corisio
+ * account, so that lives in the platform admin, not in a store's dashboard.
+ */
 export function CustomerHeader({ customer }: CustomerHeaderProps) {
-  const { openDialog } = useDialog();
-  const [updateStatus] = useUpdateAdminCustomerStatusMutation();
-  const suspended = customer.status === "suspended";
-
-  function handleToggle() {
-    const next = suspended ? "active" : "suspended";
-
-    openDialog(
-      ({ close }) => (
-        <ConfirmDialog
-          title={suspended ? "Reactivate this account?" : "Suspend this account?"}
-          description={
-            suspended
-              ? `${customer.fullName} will be able to sign in and place orders again.`
-              : `${customer.fullName} won't be able to sign in or place orders until you reactivate the account.`
-          }
-          confirmLabel={suspended ? "Reactivate" : "Suspend"}
-          destructive={!suspended}
-          onConfirm={async () => {
-            try {
-              await updateStatus({ id: customer.id, status: next }).unwrap();
-              notify.success(suspended ? "Account reactivated" : "Account suspended");
-            } catch (err) {
-              notify.error("Couldn't update account", { message: getErrorMessage(err) });
-              throw err;
-            }
-          }}
-          close={close}
-        />
-      ),
-      { title: suspended ? "Reactivate account" : "Suspend account", side: "center", width: "sm" },
-    );
-  }
-
   return (
     <div>
       <Link
@@ -68,14 +32,6 @@ export function CustomerHeader({ customer }: CustomerHeaderProps) {
             <p className="text-sm text-neutral-500">{customer.email}</p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={handleToggle}
-          className="h-11 rounded-xl border border-neutral-200 bg-white px-5 text-sm font-medium text-neutral-900 transition hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-corisio-blue"
-        >
-          {suspended ? "Reactivate Account" : "Suspend Account"}
-        </button>
       </div>
     </div>
   );

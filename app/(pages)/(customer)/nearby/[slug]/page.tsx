@@ -1,3 +1,4 @@
+import { backendUrl, proxySecretHeaders } from "@/lib/auth/proxy";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import type { ApiSuccess, PublicStoreDetail } from "@/redux/types";
@@ -11,11 +12,11 @@ type Params = Promise<{ slug: string }>;
  * carry the visitor's location and show distances.
  */
 async function fetchStoreMeta(slug: string): Promise<PublicStoreDetail | null> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  const baseUrl = backendUrl();
   if (!baseUrl) return null;
 
   try {
-    const res = await fetch(`${baseUrl}/catalog/stores/${slug}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/catalog/stores/${slug}`, { headers: proxySecretHeaders(), next: { revalidate: 60 } });
     if (!res.ok) return null;
     const body: ApiSuccess<PublicStoreDetail> = await res.json();
     return body?.success ? body.data : null;

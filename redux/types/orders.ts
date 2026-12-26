@@ -80,6 +80,8 @@ export type OrderDetail = {
   rating: OrderRating | null;
 
   return: ReturnEligibility
+  /** True while the store hasn't started on the order. */
+  canCancel: boolean;
 
   paid: boolean;
   awaitingPayment: boolean;
@@ -165,4 +167,15 @@ export type ReorderResponse = {
   /** How many line items were added to the cart (some may be out of stock). */
   cartItemsAdded: number;
   unavailableItemIds: string[];
+  store: { id: string; name: string; slug: string; logo: string | null };
+  /** The lines that could be added, at current prices. */
+  items: {
+    productId: string;
+    quantity: number;
+    slug: string;
+    name: string;
+    price: number;
+    image: string;
+    variant?: string;
+  }[];
 };

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getServerUser } from "./server";
+import { homePathFor } from "./staff";
 import {
   canAccessSuperAdmin,
   hasPermission,
@@ -12,7 +13,7 @@ import {
 export async function requirePermission(permission: Permission) {
   const user = await getServerUser();
   if (!user) redirect(SUPER_ADMIN_AUTH_PATH);
-  if (!canAccessSuperAdmin(user)) redirect(`${SUPER_ADMIN_AUTH_PATH}?error=no-access`);
+  if (!canAccessSuperAdmin(user)) redirect(homePathFor(user) ?? `${SUPER_ADMIN_AUTH_PATH}?error=no-access`);
   if (!hasPermission(user, permission)) redirect(`${SUPER_ADMIN_PATH}/forbidden`);
   return user;
 }

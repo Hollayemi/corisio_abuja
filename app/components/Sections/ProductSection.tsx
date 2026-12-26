@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import type { StorefrontProduct } from "@/redux/types";
 import ProductCard from "../ui/ProductCard";
 import { fadeUp, stagger, viewportOnce } from "../ui/motion";
@@ -90,7 +90,7 @@ export default function ProductSection({
           className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-5"
         >
           {products.map((product) => (
-            <motion.div key={product.id} variants={v as any}>
+            <motion.div key={product.id} variants={v as Variants}>
               <ProductCard product={product} />
             </motion.div>
           ))}

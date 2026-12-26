@@ -1,3 +1,4 @@
+import { backendUrl, proxySecretHeaders } from "@/lib/auth/proxy";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ProductClient from "./ProductClient";
@@ -6,11 +7,12 @@ import type { ApiSuccess, StorefrontProduct } from "@/redux/types";
 type Params = Promise<{ slug: string }>;
 
 async function fetchProductMeta(slug: string): Promise<StorefrontProduct | null> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  const baseUrl = backendUrl();
   if (!baseUrl) return null;
 
   try {
     const res = await fetch(`${baseUrl}/catalog/products/${slug}`, {
+      headers: proxySecretHeaders(),
       next: { revalidate: 60 },
     });
     if (!res.ok) return null;

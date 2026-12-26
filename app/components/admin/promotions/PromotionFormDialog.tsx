@@ -208,7 +208,7 @@ export function PromotionFormDialog({
               label="Category"
               value={categoryId}
               onChange={setCategoryId}
-              options={categories.map((c:any) => ({ label: c.name, value: c.id }))}
+              options={categories.map((c) => ({ label: c.name, value: c.id }))}
               placeholder="Select the category"
             />
           )}

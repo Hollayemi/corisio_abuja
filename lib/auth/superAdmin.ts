@@ -68,18 +68,4 @@ export function hasPermission(user: User | null | undefined, permission: Permiss
   return user.permissions?.includes(permission) ?? true;
 }
 
-/** Only ever send people to a page inside /super-admin (never an outside URL). */
-export function safeSuperAdminPath(raw?: string | string[]) {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  if (
-    !value ||
-    !(value === SUPER_ADMIN_PATH || value.startsWith(`${SUPER_ADMIN_PATH}/`)) ||
-    value.startsWith("//") ||
-    value.startsWith(SUPER_ADMIN_AUTH_PATH)
-  ) {
-    return SUPER_ADMIN_PATH;
-  }
-  return value;
-}
-
 export const NO_SUPER_ADMIN_ACCESS = "This account doesn't have access to the platform admin.";

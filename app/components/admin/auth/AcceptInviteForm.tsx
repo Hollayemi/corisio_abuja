@@ -9,14 +9,12 @@ import {
   SubmitButton,
   TextField,
 } from "@/app/components/auth/AuthFields";
-import { useLogin, useLogout } from "@/lib/auth/hooks";
+import { useLogin } from "@/lib/auth/hooks";
 import { notify } from "@/lib/notify";
 import {
   DASHBOARD_AUTH_PATH,
-  DASHBOARD_PATH,
-  firstName,
   formatRole,
-  isStaffRole,
+  homePathFor,
   withArticle,
 } from "@/lib/auth/staff";
 import { isValidName, isValidPassword, PASSWORD_HINT } from "@/lib/auth/validation";
@@ -119,7 +117,6 @@ function SetupForm({ token, email }: { token: string; email: string }) {
   const router = useRouter();
   const [acceptInvite] = useAcceptInviteMutation();
   const [login] = useLogin();
-  const logout = useLogout();
 
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -148,24 +145,19 @@ function SetupForm({ token, email }: { token: string; email: string }) {
 
     // Account exists now. Sign them straight in.
     try {
-      const user = await login({ email, password, rememberMe: true });
-
-      if (isStaffRole(user.role)) {
-        notify.success(`Welcome, ${firstName(name)}`, {
-          message: "Your account is ready. Taking you to your dashboard.",
-        });
-        router.replace(DASHBOARD_PATH);
-        router.refresh();
+      // Fails for someone who already had an account with another password
+      const { user } = await login({ email, password, rememberMe: true });
+      const home = homePathFor(user);
+      if (home) {
+        window.location.replace(home);
         return;
       }
-
-      logout();
     } catch {
       // fall through to the sign in page below
     }
 
-    notify.success("Account created", {
-      message: "Sign in with your new password to continue.",
+    notify.success("Invitation accepted", {
+      message: "Sign in to continue.",
     });
     router.replace(DASHBOARD_AUTH_PATH);
   }

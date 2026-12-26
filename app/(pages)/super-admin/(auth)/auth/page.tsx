@@ -4,10 +4,9 @@ import { getServerUser } from "@/lib/auth/server";
 import AdminAuthShell from "@/app/components/admin/auth/AdminAuthShell";
 import SuperAdminLoginForm from "./SuperAdminLoginForm";
 import {
-  canAccessSuperAdmin,
   NO_SUPER_ADMIN_ACCESS,
-  safeSuperAdminPath,
 } from "@/lib/auth/superAdmin";
+import { destinationFor } from "@/lib/auth/staff";
 
 export const metadata: Metadata = { title: "Platform Admin Sign In" };
 
@@ -17,9 +16,10 @@ export default async function SuperAdminSignInPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const [user, params] = await Promise.all([getServerUser(), searchParams]);
-  const callbackUrl = safeSuperAdminPath(params.callbackUrl);
+  const callbackUrl = typeof params.callbackUrl === "string" ? params.callbackUrl : undefined;
 
-  if (canAccessSuperAdmin(user)) redirect(callbackUrl);
+  const destination = destinationFor(user, callbackUrl);
+  if (destination) redirect(destination);
 
   return (
     <AdminAuthShell

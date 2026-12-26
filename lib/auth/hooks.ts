@@ -11,6 +11,7 @@ import {
   useLoginMutation,
   useRegisterMutation,
   useResetPasswordMutation,
+  useVerifyTwoFactorMutation,
 } from "@/redux/slices/authApi";
 import type {
   ApiError,
@@ -18,16 +19,17 @@ import type {
   GoogleRequest,
   LoginRequest,
   RegisterRequest,
+  TwoFactorRequest,
   User,
 } from "@/redux/types";
-import { clearToken, readToken, subscribeToken, writeToken } from "./token";
+import { endSession, readSession, sessionChanged, subscribeSession } from "./token";
 
 /**
  * Auth hooks, built on the RTK Query endpoints in redux/slices/authApi.ts.
  *
- * The token cookie (see ./token.ts) says *whether* someone is signed in;
- * GET /users/me (cached by RTK Query) says *who*. Signing out just drops the
- * cookie: <AuthSync /> in redux/provider.tsx then clears every cached query.
+ * The session cookie (see ./token.ts) says *whether* someone is signed in;
+ * GET /users/me (cached by RTK Query) says *who*. After signing out,
+ * <AuthSync /> in redux/provider.tsx then clears every cached query.
  */
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
@@ -36,7 +38,7 @@ const noopSubscribe = () => () => {};
 const useHydrated = () =>
   useSyncExternalStore(noopSubscribe, () => true, () => false);
 const useToken = () =>
-  useSyncExternalStore(subscribeToken, readToken, () => null);
+  useSyncExternalStore(subscribeSession, readSession, () => null);
 
 /**
  * Who is signed in.
@@ -79,32 +81,38 @@ export function useRefreshUser() {
 
 /** Returns a function that signs out. */
 export function useLogout() {
-  return useCallback(() => clearToken(), []);
+  return useCallback(() => endSession(), []);
 }
 
 /* ------------------------------------------------------------------ */
 /* Sign in / register                                                  */
 /* ------------------------------------------------------------------ */
 
+/** A finished sign in, or the second step still to do (a code sent by email). */
+export type SignInResult =
+  | { user: User; challenge?: never }
+  | { challenge: string; user?: never };
+
 /**
- * Stores the token, then loads the user from /users/me so everything
- * downstream (store setup redirect, dashboard access) works from the full
- * record, whatever slimmer user object the login endpoint returns.
+ * The proxy has set the cookies by now. Loads the user from /users/me so everything
+ * downstream (where to send them, dashboard access) works from the full record,
+ * whatever slimmer user object the login endpoint returns.
  */
 function useFinishSignIn() {
   const dispatch = useAppDispatch();
 
   return useCallback(
-    async (payload: AuthPayload, remember: boolean): Promise<User> => {
-      writeToken(payload.accessToken, remember);
+    async (payload: AuthPayload): Promise<SignInResult> => {
+      if (payload.twoFactorRequired) return { challenge: payload.challenge };
+      sessionChanged();
 
       try {
         const res = await dispatch(
           authApi.endpoints.getAuthUser.initiate(undefined, { forceRefetch: true }),
         ).unwrap();
-        return res.data;
+        return { user: res.data };
       } catch {
-        return payload.user;
+        return { user: payload.user };
       }
     },
     [dispatch],
@@ -115,37 +123,44 @@ function useFinishSignIn() {
  * LoginDto. Same shape as an RTK Query mutation hook:
  *
  *   const [login, { isLoading }] = useLogin();
- *   try { const user = await login({ email, password, rememberMe }); } catch (e) { getErrorMessage(e) }
+ *   try { const { user, challenge } = await login({ email, password, rememberMe }); } catch (e) { getErrorMessage(e) }
  */
 export function useLogin() {
   const [loginRequest, state] = useLoginMutation();
   const finish = useFinishSignIn();
 
   const login = useCallback(
-    async (dto: LoginRequest): Promise<User> => {
-      const res = await loginRequest(dto).unwrap();
-      return finish(res.data, dto.rememberMe ?? true);
-    },
+    async (dto: LoginRequest) => finish((await loginRequest(dto).unwrap()).data),
     [loginRequest, finish],
   );
 
   return [login, { isLoading: state.isLoading }] as const;
 }
 
-/** GoogleDto: pass the ID token from Google Identity Services. Resolves with the user. */
+/** GoogleDto: pass the ID token from Google Identity Services. */
 export function useGoogleLogin() {
   const [googleRequest, state] = useGoogleLoginMutation();
   const finish = useFinishSignIn();
 
   const googleLogin = useCallback(
-    async (dto: GoogleRequest): Promise<User> => {
-      const res = await googleRequest(dto).unwrap();
-      return finish(res.data, true);
-    },
+    async (dto: GoogleRequest) => finish((await googleRequest(dto).unwrap()).data),
     [googleRequest, finish],
   );
 
   return [googleLogin, { isLoading: state.isLoading }] as const;
+}
+
+/** The second step of signing in, for accounts with two-factor on. */
+export function useTwoFactor() {
+  const [verifyRequest, state] = useVerifyTwoFactorMutation();
+  const finish = useFinishSignIn();
+
+  const verify = useCallback(
+    async (dto: TwoFactorRequest) => finish((await verifyRequest(dto).unwrap()).data),
+    [verifyRequest, finish],
+  );
+
+  return [verify, { isLoading: state.isLoading }] as const;
 }
 
 const SIGN_IN_AFTER_REGISTER_FAILED =
@@ -161,23 +176,26 @@ export function useRegister() {
     async (dto: RegisterRequest): Promise<User> => {
       await registerRequest(dto).unwrap();
 
-      let payload: AuthPayload;
+      let result: SignInResult;
       try {
         const res = await loginRequest({
           email: dto.email,
           password: dto.password,
           rememberMe: true,
         }).unwrap();
-        payload = res.data;
+        result = await finish(res.data);
       } catch {
+        result = {} as SignInResult;
+      }
+
+      if (!result.user) {
         throw {
           status: 0,
           message: SIGN_IN_AFTER_REGISTER_FAILED,
           messages: [SIGN_IN_AFTER_REGISTER_FAILED],
         } satisfies ApiError;
       }
-
-      return finish(payload, true);
+      return result.user;
     },
     [registerRequest, loginRequest, finish],
   );

@@ -1,73 +1,55 @@
 /**
- * Where the backend's access token lives: one cookie.
+ * The session, as the browser sees it.
  *
- *  - The browser reads it to add `Authorization: Bearer ...` to API calls.
- *  - Next.js server components read the same cookie (see ./server.ts) to guard
- *    the admin / store-owner pages before anything renders.
- *
- * "Keep me signed in" (LoginDto.rememberMe) decides the lifetime: ticked, the
- * cookie lasts 30 days; unticked, it's a session cookie that goes when the
- * browser closes.
- *
- * Trade-off: the cookie is readable by JavaScript (it has to be, because the
- * browser calls the NestJS API directly). If you want httpOnly, move login /
- * register / google behind Next route handlers that set the cookie, and proxy API calls.
+ * The backend's access token lives in an httpOnly cookie that scripts can't read. The
+ * website's server sets it (app/api/backend) and attaches it to API calls. Beside it is a
+ * readable flag cookie that only says "someone is signed in" and changes on every sign in.
  */
 
-export const TOKEN_COOKIE = "corisio_token";
-
-const REMEMBER_MAX_AGE = 30 * 24 * 60 * 60;
+export const TOKEN_COOKIE = "corisio_auth";
+export const SESSION_COOKIE = "corisio_session";
+/** The old script-readable token cookie. Cleared wherever we find it. */
+export const LEGACY_TOKEN_COOKIE = "corisio_token";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
-function emit() {
-  listeners.forEach((l) => l());
-}
-
-/** Subscribe to token changes (sign in / sign out / expiry). Returns the unsubscribe. */
-export function subscribeToken(listener: Listener) {
+/** Subscribe to sign in / sign out / expiry. Returns the unsubscribe. */
+export function subscribeSession(listener: Listener) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
 
-export function readToken(): string | null {
+export function sessionChanged() {
+  listeners.forEach((l) => l());
+}
+
+export function readSession(): string | null {
   if (typeof document === "undefined") return null;
 
   for (const part of document.cookie.split("; ")) {
     const eq = part.indexOf("=");
-    if (eq > 0 && part.slice(0, eq) === TOKEN_COOKIE) {
-      try {
-        return decodeURIComponent(part.slice(eq + 1)) || null;
-      } catch {
-        return null;
-      }
-    }
+    if (eq > 0 && part.slice(0, eq) === SESSION_COOKIE) return part.slice(eq + 1) || null;
   }
   return null;
 }
 
-export function writeToken(token: string, remember = true) {
+/** Forget the session in this tab (the server has already dropped the token). */
+export function clearSession() {
   if (typeof document === "undefined") return;
-
-  const parts = [
-    `${TOKEN_COOKIE}=${encodeURIComponent(token)}`,
-    "Path=/",
-    "SameSite=Lax",
-  ];
-  if (remember) parts.push(`Max-Age=${REMEMBER_MAX_AGE}`);
-  if (window.location.protocol === "https:") parts.push("Secure");
-
-  document.cookie = parts.join("; ");
-  emit();
+  // Always notify: the server's response has usually removed the cookie already
+  document.cookie = `${SESSION_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  sessionChanged();
 }
 
-export function clearToken() {
-  if (typeof document === "undefined") return;
-  if (readToken() === null) return;
-
-  document.cookie = `${TOKEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
-  emit();
+/** Sign out: ends the backend session and removes both cookies. */
+export async function endSession() {
+  try {
+    await fetch("/api/session/logout", { method: "POST", keepalive: true });
+  } catch {
+    // offline: the local sign out below still happens
+  }
+  clearSession();
 }

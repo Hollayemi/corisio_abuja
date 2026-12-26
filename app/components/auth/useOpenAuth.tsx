@@ -10,6 +10,7 @@ const TITLES: Record<AuthView, string> = {
   register: "Create your account",
   forgot: "Forgot password",
   welcome: "Welcome",
+  twoFactor: "Enter your code",
 };
 
 /**

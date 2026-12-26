@@ -107,7 +107,13 @@ export type ResetPasswordRequest = {
 };
 
 /** What the backend's login / google endpoints return inside `data` */
-export type AuthPayload = {
-  user: User;
-  accessToken: string;
+/** What a sign in answers with. The token itself stays in an httpOnly cookie. */
+export type AuthPayload =
+  | { user: User; twoFactorRequired?: false }
+  | { twoFactorRequired: true; challenge: string };
+
+export type TwoFactorRequest = {
+  challenge: string;
+  code: string;
+  rememberMe?: boolean;
 };

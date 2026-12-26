@@ -33,6 +33,7 @@ const SIGN_IN_FORM_ROUTES = [
   API_ROUTES.auth.login,
   API_ROUTES.auth.register,
   API_ROUTES.auth.google,
+  API_ROUTES.auth.twoFactor,
   API_ROUTES.auth.forgotPassword,
   API_ROUTES.auth.resetPassword,
 ];

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useDialog } from "@/app/components/dialog/DialogProvider";
 import { CloseIcon } from "@/app/components/ui/icons";
@@ -12,7 +11,8 @@ import {
   useLogin,
   useRegister,
 } from "@/lib/auth/hooks";
-import { postAuthPath } from "@/lib/auth/staff";
+import { homePathFor } from "@/lib/auth/staff";
+import TwoFactorForm from "./TwoFactorForm";
 import {
   isValidEmail,
   isValidName,
@@ -33,7 +33,7 @@ import {
 import GoogleSignIn from "./GoogleSignIn";
 import { siteConfig } from "@/app/config/site";
 
-export type AuthView = "login" | "register" | "forgot" | "welcome";
+export type AuthView = "login" | "register" | "forgot" | "welcome" | "twoFactor";
 
 /* ------------------------------------------------------------------ */
 /* Shell                                                               */
@@ -51,9 +51,9 @@ export default function AuthDialog({
   notice?: string;
 }) {
   const { closeDialog } = useDialog();
-  const router = useRouter();
   const [view, setView] = useState<AuthView>(initialView);
   const [welcomeName, setWelcomeName] = useState("");
+  const [challenge, setChallenge] = useState("");
 
   /**
    * Someone just signed in or registered. A store owner who hasn't set up
@@ -61,11 +61,21 @@ export default function AuthDialog({
    * Returns true when it navigated away.
    */
   function leaveForSetup(user: User) {
-    const next = postAuthPath(user);
+    const next = homePathFor(user);
     if (!next) return false;
     closeDialog();
-    router.push(next);
+    // A full page load, so nothing cached for a previous account survives
+    window.location.assign(next);
     return true;
+  }
+
+  function signedIn(user: User) {
+    if (!leaveForSetup(user)) closeDialog();
+  }
+
+  function askForCode(next: string) {
+    setChallenge(next);
+    setView("twoFactor");
   }
 
   return (
@@ -101,9 +111,8 @@ export default function AuthDialog({
       {view === "login" && (
         <LoginForm
           onSwitch={setView}
-          onSignedIn={(user) => {
-            if (!leaveForSetup(user)) closeDialog();
-          }}
+          onSignedIn={signedIn}
+          onChallenge={askForCode}
         />
       )}
 
@@ -111,6 +120,7 @@ export default function AuthDialog({
         <RegisterForm
           initialAccountType={initialAccountType}
           onSwitch={setView}
+          onChallenge={askForCode}
           onRegistered={(user) => {
             if (leaveForSetup(user)) return;
             setWelcomeName(user.name);
@@ -120,6 +130,12 @@ export default function AuthDialog({
       )}
 
       {view === "forgot" && <ForgotForm onSwitch={setView} />}
+
+      {view === "twoFactor" && (
+        <div className="mt-14">
+          <TwoFactorForm challenge={challenge} onSignedIn={signedIn} onBack={() => setView("login")} />
+        </div>
+      )}
 
       {view === "welcome" && (
         <Welcome name={welcomeName} onDone={closeDialog} />
@@ -147,19 +163,23 @@ function GoogleSection({
   disabled,
   accountType,
   onSignedIn,
+  onChallenge,
   onError,
 }: {
   disabled: boolean;
   /** Only sent on the register form (GoogleDto.accountType); sign in leaves it out. */
   accountType?: SignupAccountType;
   onSignedIn: (user: User) => void;
+  onChallenge: (challenge: string) => void;
   onError: (message: string) => void;
 }) {
   const [googleLogin, { isLoading }] = useGoogleLogin();
 
   async function handleCredential(idToken: string) {
     try {
-      onSignedIn(await googleLogin({ idToken, accountType }));
+      const result = await googleLogin({ idToken, accountType });
+      if (result.user) onSignedIn(result.user);
+      else onChallenge(result.challenge);
     } catch (err) {
       onError(getErrorMessage(err));
     }
@@ -185,9 +205,11 @@ function GoogleSection({
 function LoginForm({
   onSwitch,
   onSignedIn,
+  onChallenge,
 }: {
   onSwitch: (view: AuthView) => void;
   onSignedIn: (user: User) => void;
+  onChallenge: (challenge: string) => void;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -203,7 +225,9 @@ function LoginForm({
 
     setError("");
     try {
-      onSignedIn(await login({ email: email.trim(), password, rememberMe: true }));
+      const result = await login({ email: email.trim(), password, rememberMe: true });
+      if (result.user) onSignedIn(result.user);
+      else onChallenge(result.challenge);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -266,6 +290,7 @@ function LoginForm({
         <GoogleSection
           disabled={isLoading}
           onSignedIn={onSignedIn}
+          onChallenge={onChallenge}
           onError={setError}
         />
         <SwitchPrompt
@@ -286,8 +311,10 @@ function RegisterForm({
   initialAccountType,
   onSwitch,
   onRegistered,
+  onChallenge,
 }: {
   initialAccountType: SignupAccountType;
+  onChallenge: (challenge: string) => void;
   onSwitch: (view: AuthView) => void;
   onRegistered: (user: User) => void;
 }) {
@@ -407,6 +434,7 @@ function RegisterForm({
           disabled={isLoading}
           accountType={accountType}
           onSignedIn={onRegistered}
+          onChallenge={onChallenge}
           onError={setError}
         />
         <SwitchPrompt

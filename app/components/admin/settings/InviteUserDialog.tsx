@@ -76,7 +76,8 @@ export function InviteUserDialog({ close }: InviteUserDialogProps) {
             label="User's Role"
             value={role}
             onChange={setRole}
-            options={roles.data?.data.items ?? []}
+            // Owners are set when the store is created, never invited
+            options={(roles.data?.data.items ?? []).filter((r) => r.value !== "owner")}
             placeholder={roles.isLoading ? "Loading roles..." : "Select the role of the user"}
             disabled={roles.isLoading || !roles.data?.data.items.length}
           />

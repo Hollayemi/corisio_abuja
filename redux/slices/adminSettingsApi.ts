@@ -34,9 +34,8 @@ export const ADMIN_SETTINGS_ROUTES = {
   team: "/admin/settings/team",
   teamMember: (id: string) => `/admin/settings/team/${id}`,
   teamMemberStatus: (id: string) => `/admin/settings/team/${id}/status`,
-  /** Same invitations module the invite-accept page already uses. */
-  invitations: "/admin/invitations",
-  resendInvitation: (id: string) => `/admin/invitations/${id}/resend`,
+  invitations: "/admin/settings/team/invite",
+  resendInvitation: (id: string) => `/admin/settings/team/invitations/${id}/resend`,
 } as const;
 
 /**

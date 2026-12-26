@@ -1,33 +1,52 @@
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from "axios";
 import type { BaseQueryFn } from "@reduxjs/toolkit/query";
-import { clearToken, readToken } from "@/lib/auth/token";
+import { clearSession, readSession } from "@/lib/auth/token";
 import { reportUnauthorized } from "@/lib/auth/unauthorized";
 import { isApiFailure, isApiSuccess, toApiError } from "./errors";
 import type { ApiError, ApiSuccess } from "../types";
 import { locationHeaders } from "@/lib/location/store";
 
 export const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  // Same-origin proxy: it holds the token (see app/api/backend)
+  baseURL: "/api/backend",
   timeout: 15_000,
   // No default Content-Type — axios sets it per request.
   // JSON → application/json. FormData → multipart/form-data; boundary=...
 });
 
-// Every request (RTK Query and the React Query auth hooks) carries the signed-in
-// user's token, read from the auth cookie at send time.
-//
-// It also carries the visitor's location (X-User-Lat / X-User-Lng) when we know it,
+// Every request carries the visitor's location (X-User-Lat / X-User-Lng) when we know it,
 // so the backend can put the closest stores and products first without every
 // endpoint having to take coordinates. See lib/location/store.ts.
 axiosInstance.interceptors.request.use((config) => {
-  const token = readToken();
-  if (token && !config.headers.Authorization) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
   for (const [name, value] of Object.entries(locationHeaders())) {
     if (!config.headers.has(name)) config.headers.set(name, value);
   }
+  return config;
+});
+
+// Hosting platforms cap how much a request through our own proxy can carry. Bigger
+// uploads go straight to the API with a token that only works for uploading.
+const PROXY_BODY_LIMIT = 4 * 1024 * 1024;
+const DIRECT_API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const fileBytes = (form: FormData) =>
+  [...form.values()].reduce((sum, v) => sum + (typeof v === "string" ? 0 : v.size), 0);
+
+axiosInstance.interceptors.request.use(async (config) => {
+  if (!DIRECT_API_URL || !(config.data instanceof FormData) || fileBytes(config.data) <= PROXY_BODY_LIMIT) {
+    return config;
+  }
+  const { data } = await axiosInstance.post("/auth/upload-ticket");
+  config.baseURL = DIRECT_API_URL;
+  config.headers.set("Authorization", `Bearer ${data.data.ticket}`);
+  config.timeout = 120_000;
+  return config;
+});
+
+type SessionConfig = InternalAxiosRequestConfig & { hadSession?: boolean };
+
+axiosInstance.interceptors.request.use((config) => {
+  (config as SessionConfig).hadSession = readSession() !== null;
   return config;
 });
 
@@ -38,8 +57,11 @@ axiosInstance.interceptors.request.use((config) => {
 // The backend sends 401 as a real HTTP status, but its error body also carries the code
 // (errorDetails.statusCode), so both are checked.
 function handleUnauthorized(config: InternalAxiosRequestConfig | undefined) {
-  const hadToken = !!config?.headers?.has("Authorization");
-  if (hadToken) clearToken();
+  // Wrong password or code is an answer, not an expired session
+  if (/\/(login|google|two-factor|password)$/.test(config?.url ?? "")) return;
+  // Judged by how things stood when the request left: the 401 response removes the cookie
+  const hadToken = (config as SessionConfig | undefined)?.hadSession ?? false;
+  if (hadToken) clearSession();
   reportUnauthorized({ url: config?.url, method: config?.method, hadToken });
 }
 

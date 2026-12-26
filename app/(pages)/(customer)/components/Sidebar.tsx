@@ -17,10 +17,10 @@ export default function Sidebar({
   const logout = useLogout();
   const [loggingOut, setLoggingOut] = useState(false);
 
-  function handleLogOut() {
+  async function handleLogOut() {
     if (!confirm("Log out of your Corisio account?")) return;
     setLoggingOut(true);
-    logout();
+    await logout();
     router.replace("/");
   }
 

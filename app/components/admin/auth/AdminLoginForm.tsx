@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import useOpenAuth from "@/app/components/auth/useOpenAuth";
 import {
@@ -11,14 +10,9 @@ import {
   TextField,
 } from "@/app/components/auth/AuthFields";
 import GoogleSignIn from "@/app/components/auth/GoogleSignIn";
-import { useGoogleLogin, useLogin, useLogout } from "@/lib/auth/hooks";
-import { notify } from "@/lib/notify";
-import {
-  canAccessDashboard,
-  firstName,
-  NO_DASHBOARD_ACCESS,
-  postAuthPath,
-} from "@/lib/auth/staff";
+import TwoFactorForm from "@/app/components/auth/TwoFactorForm";
+import { useGoogleLogin, useLogin, useLogout, type SignInResult } from "@/lib/auth/hooks";
+import { destinationFor, NO_DASHBOARD_ACCESS } from "@/lib/auth/staff";
 import { isValidEmail } from "@/lib/auth/validation";
 import { getErrorMessage } from "@/redux/config/errors";
 import type { User } from "@/redux/types";
@@ -27,18 +21,11 @@ import { CheckboxField } from "./AdminAuthFields";
 export default function AdminLoginForm({
   callbackUrl,
   initialError = "",
-  access,
 }: {
-  /**
-   * Overrides who may continue after signing in (the platform admin uses this).
-   * Without it, the store-owner dashboard rules apply.
-   */
-  access?: { allowed: (user: User) => boolean; denied: string; destination: string };
-  /** Where to go after signing in (already checked to be inside /admin) */
-  callbackUrl: string;
+  /** The page they were trying to reach, if any. Only followed if their role allows it. */
+  callbackUrl?: string;
   initialError?: string;
 }) {
-  const router = useRouter();
   const openAuth = useOpenAuth();
 
   const [login, { isLoading: loggingIn }] = useLogin();
@@ -49,45 +36,30 @@ export default function AdminLoginForm({
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState(initialError);
+  const [challenge, setChallenge] = useState("");
 
   const loading = loggingIn || googleLoggingIn;
   const valid = isValidEmail(email) && password.length > 0;
 
   /** Runs after either sign in method succeeds. */
-  function handleSignedIn(user: User) {
-    if (access) {
-      if (!access.allowed(user)) {
-        logout();
-        setError(access.denied);
-        return;
-      }
-      notify.success(`Welcome, ${firstName(user.name)}`, {
-        message: `You're signed in. Taking you to ${access.destination}.`,
-      });
-      router.replace(callbackUrl);
-      router.refresh();
-      return;
-    }
+  async function handleSignedIn(user: User) {
+    const destination = destinationFor(user, callbackUrl);
 
-    // A store owner who hasn't set up their store yet finishes that first
-    const setup = postAuthPath(user);
-    if (setup) {
-      router.replace(setup);
-      return;
-    }
-
-    // Customers share this sign in, so make sure this account may open the dashboard
-    if (!canAccessDashboard(user)) {
-      logout();
+    // Customers share this sign in, but have no dashboard
+    if (!destination) {
+      await logout();
+      setChallenge("");
       setError(NO_DASHBOARD_ACCESS);
       return;
     }
 
-    notify.success(`Welcome, ${firstName(user.name)}`, {
-      message: "You're signed in. Taking you to your dashboard.",
-    });
-    router.replace(callbackUrl);
-    router.refresh();
+    // A full page load, so nothing cached for the previous account survives
+    window.location.replace(destination);
+  }
+
+  async function handleResult(result: SignInResult) {
+    if (result.user) await handleSignedIn(result.user);
+    else setChallenge(result.challenge);
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -96,7 +68,7 @@ export default function AdminLoginForm({
 
     setError("");
     try {
-      handleSignedIn(await login({ email: email.trim(), password, rememberMe: remember }));
+      await handleResult(await login({ email: email.trim(), password, rememberMe: remember }));
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -105,10 +77,21 @@ export default function AdminLoginForm({
   async function handleGoogle(idToken: string) {
     setError("");
     try {
-      handleSignedIn(await googleLogin({ idToken }));
+      await handleResult(await googleLogin({ idToken }));
     } catch (err) {
       setError(getErrorMessage(err));
     }
+  }
+
+  if (challenge) {
+    return (
+      <TwoFactorForm
+        challenge={challenge}
+        rememberMe={remember}
+        onSignedIn={handleSignedIn}
+        onBack={() => setChallenge("")}
+      />
+    );
   }
 
   return (
