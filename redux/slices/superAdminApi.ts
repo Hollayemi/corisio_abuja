@@ -242,6 +242,17 @@ export const superAdminApi = baseApi.injectEndpoints({
       query: (data) => ({ url: R.categories, method: "POST", data }),
       invalidatesTags: ["SA_Category", "SA_Activity"],
     }),
+    deleteSACategory: b.mutation<ApiSuccess<{ id: string }>, string>({
+      query: (id) => ({ url: R.category(id), method: "DELETE" }),
+      invalidatesTags: ["SA_Category", "SA_Activity"],
+    }),
+    uploadSAImage: b.mutation<ApiSuccess<{ url: string }>, File>({
+      query: (file) => {
+        const form = new FormData();
+        form.append("file", file);
+        return { url: "/upload", method: "POST", data: form };
+      },
+    }),
     updateSACategory: b.mutation<ApiSuccess<SACategory>, SACategoryInput & { id: string }>({
       query: ({ id, ...data }) => ({ url: R.category(id), method: "PATCH", data }),
       invalidatesTags: ["SA_Category", "SA_Activity"],
@@ -324,6 +335,8 @@ export const {
   useListSACategoriesQuery,
   useCreateSACategoryMutation,
   useUpdateSACategoryMutation,
+  useDeleteSACategoryMutation,
+  useUploadSAImageMutation,
   useListSAOrdersQuery,
   useListSATransactionsQuery,
   useVerifySATransactionMutation,

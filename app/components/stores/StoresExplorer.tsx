@@ -14,6 +14,7 @@ import {
   todayHoursLabel,
   type LatLng,
 } from "@/app/utils/geo";
+import { DirectionsLink } from "@/app/components/maps/DirectionsLink";
 import { useUserLocation } from "@/lib/location/hooks";
 import { getErrorMessage } from "@/redux/config/errors";
 import { useListPublicStoresQuery } from "@/redux/slices/publicStoresApi";
@@ -107,7 +108,7 @@ function Briefing({ item, onClose }: { item: Item; onClose: () => void }) {
         )}
         <div className="mt-5 flex gap-2">
           <Link href={`/stores/${store.slug}`} className="flex-1 rounded-lg bg-corisio-blue px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-corisio-blue/90">View store</Link>
-          <a href={`https://www.openstreetmap.org/directions?to=${loc.latitude}%2C${loc.longitude}`} target="_blank" rel="noreferrer" className="rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50">Directions</a>
+          <DirectionsLink destination={{ lat: loc.latitude, lng: loc.longitude }} label={store.name} className="rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50">Directions</DirectionsLink>
         </div>
       </div>
     </div>

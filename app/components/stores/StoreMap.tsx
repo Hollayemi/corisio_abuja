@@ -1,53 +1,30 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
+import { AdvancedMarker, Map, useMap } from "@vis.gl/react-google-maps";
 import { useEffect } from "react";
-import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { MapsProvider } from "@/app/components/maps/MapsProvider";
+import { MAP_ID } from "@/lib/maps/config";
+import StoreMapOsm from "./StoreMapOsm";
 import type { PublicStore } from "@/redux/types";
 
-const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-/** Logo badge + name label. Falls back to the store's initial if there is no logo or it fails to load. */
-const pin = (s: PublicStore, active: boolean) => {
+/** Name label over a logo badge; the tip of the pin sits on the location. */
+function Pin({ store, active }: { store: PublicStore; active: boolean }) {
   const ring = active ? "#FCB415" : "#2C337C";
-  const logo = s.logo
-    ? `<img src="${esc(s.logo)}" alt="" onerror="this.style.display='none'" style="position:absolute;left:4px;top:0;width:60px;height:60px;border-radius:50%;object-fit:cover;border:4px solid ${ring};box-sizing:border-box;background:#fff"/>`
-    : "";
-  return L.divIcon({
-    className: "",
-    iconSize: [130, 96],
-    iconAnchor: [65, 68],
-    html: `<div style="width:130px;display:flex;flex-direction:column;align-items:center;transition:transform .15s;transform:scale(${active ? 1.15 : 1});transform-origin:center 68px;cursor:pointer">
-      <div style="position:relative;width:68px;height:68px">
-        <div style="position:absolute;left:4px;top:0;width:60px;height:60px;border-radius:50%;background:${ring};color:#fff;font:700 24px/60px sans-serif;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.35);border:4px solid ${ring}">${esc(s.name.charAt(0))}</div>
-        ${logo}
-        <div style="position:absolute;left:25px;top:56px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid ${ring}"></div>
-      </div>
-      <div style="margin-top:2px;max-width:130px;padding:2px 8px;border-radius:999px;background:#fff;color:#1f2937;font:600 11px/16px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.3)">${esc(s.name)}</div>
-    </div>`,
-  });
-};
-
-const youIcon = L.divIcon({
-  className: "",
-  iconSize: [18, 18],
-  html: `<div style="width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25)"></div>`,
-});
-
-/** Wheel zooms only after the map is clicked/tapped, so it never traps page scrolling. */
-function WheelGuard() {
-  const map = useMap();
-  useEffect(() => {
-    map.scrollWheelZoom.disable();
-    const el = map.getContainer();
-    const on = () => map.scrollWheelZoom.enable();
-    const off = () => map.scrollWheelZoom.disable();
-    map.on("click", on);
-    el.addEventListener("mouseleave", off);
-    return () => { map.off("click", on); el.removeEventListener("mouseleave", off); };
-  }, [map]);
-  return null;
+  return (
+    <div className={`flex w-[130px] origin-bottom flex-col items-center transition-transform ${active ? "scale-115" : ""}`}>
+      <span className="mb-0.5 max-w-full truncate rounded-full bg-white px-2 text-[11px] font-semibold leading-4 text-neutral-800 shadow">
+        {store.name}
+      </span>
+      <span className="relative flex size-[60px] items-center justify-center overflow-hidden rounded-full border-4 text-2xl font-bold text-white shadow-lg" style={{ borderColor: ring, background: ring }}>
+        {store.name.charAt(0)}
+        {store.logo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={store.logo} alt="" onError={(e) => (e.currentTarget.style.display = "none")} className="absolute inset-0 size-full rounded-full bg-white object-cover" />
+        )}
+      </span>
+      <span className="-mt-px border-x-[9px] border-t-[12px] border-x-transparent" style={{ borderTopColor: ring }} />
+    </div>
+  );
 }
 
 export type MapView = { key: number; center?: [number, number]; zoom?: number; bounds?: [[number, number], [number, number]] };
@@ -56,18 +33,28 @@ export type MapView = { key: number; center?: [number, number]; zoom?: number; b
 function ViewTo({ view }: { view?: MapView }) {
   const map = useMap();
   useEffect(() => {
-    if (!view) return;
-    if (view.bounds) map.flyToBounds(view.bounds, { padding: [60, 60], duration: 0.9, maxZoom: 14 });
-    else if (view.center) map.flyTo(view.center, view.zoom ?? 13, { duration: 0.9 });
+    if (!map || !view) return;
+    if (view.bounds) {
+      const [[aLat, aLng], [bLat, bLng]] = view.bounds;
+      map.fitBounds(
+        { south: Math.min(aLat, bLat), north: Math.max(aLat, bLat), west: Math.min(aLng, bLng), east: Math.max(aLng, bLng) },
+        60,
+      );
+    } else if (view.center) {
+      map.panTo({ lat: view.center[0], lng: view.center[1] });
+      map.setZoom(view.zoom ?? 13);
+    }
   }, [view, map]);
   return null;
 }
 
-/** Takes plain numbers so it only flies when the target really moves, not on every re-render. */
+/** Takes plain numbers so it only moves when the target really moves, not on every re-render. */
 function FlyTo({ lat, lng }: { lat?: number; lng?: number }) {
   const map = useMap();
   useEffect(() => {
-    if (lat !== undefined && lng !== undefined) map.flyTo([lat, lng], Math.max(map.getZoom(), 14), { duration: 0.7 });
+    if (!map || lat === undefined || lng === undefined) return;
+    map.panTo({ lat, lng });
+    if ((map.getZoom() ?? 0) < 14) map.setZoom(14);
   }, [lat, lng, map]);
   return null;
 }
@@ -84,32 +71,36 @@ type Props = {
   view?: MapView;
 };
 
-export default function StoreMap({ stores, selectedSlug, selectedLocationId, onSelect, center, user, view }: Props) {
+export default function StoreMap(props: Props) {
+  const { stores, selectedSlug, selectedLocationId, onSelect, center, user, view } = props;
   const selected = stores.find((s) => s.slug === selectedSlug);
   const selectedLoc = selected?.locations.find((l) => l.id === selectedLocationId) ?? selected?.locations[0];
   return (
-    <MapContainer center={[center.lat, center.lng]} zoom={12} zoomControl className="h-full w-full" attributionControl>
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      <WheelGuard />
-      <ViewTo view={view} />
-      <FlyTo lat={selectedLoc?.latitude} lng={selectedLoc?.longitude} />
-      {user && <Marker position={[user.lat, user.lng]} icon={youIcon} interactive={false} />}
-      {/* One pin per location: a store with branches shows on the map once for each */}
-      {stores.flatMap((s) =>
-        s.locations.map((l) => (
-          <Marker
-            key={`${s.slug}:${l.id}`}
-            position={[l.latitude, l.longitude]}
-            icon={pin(s, s.slug === selectedSlug)}
-            zIndexOffset={s.slug === selectedSlug ? 1000 : 0}
-            eventHandlers={{ click: () => onSelect(s.slug, l.id) }}
-            title={s.locations.length > 1 ? `${s.name} · ${l.label}` : s.name}
-          />
-        )),
-      )}
-    </MapContainer>
+    <MapsProvider fallback={<StoreMapOsm {...props} />}>
+      {/* "cooperative": scrolling the page never zooms the map by accident */}
+      <Map mapId={MAP_ID} defaultCenter={center} defaultZoom={12} gestureHandling="cooperative" streetViewControl={false} mapTypeControl={false} className="h-full w-full">
+        <ViewTo view={view} />
+        <FlyTo lat={selectedLoc?.latitude} lng={selectedLoc?.longitude} />
+        {user && (
+          <AdvancedMarker position={user} title="You">
+            <div className="size-[18px] translate-y-1/2 rounded-full border-[3px] border-white bg-blue-600 ring-6 ring-blue-600/25" />
+          </AdvancedMarker>
+        )}
+        {/* One pin per location: a store with branches shows on the map once for each */}
+        {stores.flatMap((s) =>
+          s.locations.map((l) => (
+            <AdvancedMarker
+              key={`${s.slug}:${l.id}`}
+              position={{ lat: l.latitude, lng: l.longitude }}
+              zIndex={s.slug === selectedSlug ? 1000 : 0}
+              onClick={() => onSelect(s.slug, l.id)}
+              title={s.locations.length > 1 ? `${s.name} · ${l.label}` : s.name}
+            >
+              <Pin store={s} active={s.slug === selectedSlug} />
+            </AdvancedMarker>
+          )),
+        )}
+      </Map>
+    </MapsProvider>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DirectionsLink } from "@/app/components/maps/DirectionsLink";
 import type { DispatchOrder, DispatchPlace } from "@/redux/types/dispatch";
 
 export const fieldClass =
@@ -8,13 +9,8 @@ export const primaryButton =
 export const plainButton =
   "h-11 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-900 hover:bg-neutral-50 disabled:opacity-50";
 
-function mapLink(p: DispatchPlace) {
-  const q = p.latitude !== null && p.longitude !== null ? `${p.latitude},${p.longitude}` : p.address;
-  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
-}
-
 function Place({ label, place }: { label: string; place: DispatchPlace }) {
-  const map = mapLink(place);
+  const hasPlace = (place.latitude !== null && place.longitude !== null) || !!place.address;
   return (
     <div className="min-w-0 text-sm">
       <p className="text-xs font-medium text-neutral-500">{label}</p>
@@ -22,7 +18,11 @@ function Place({ label, place }: { label: string; place: DispatchPlace }) {
       <p className="text-neutral-600">{place.address ?? "No address on file"}</p>
       <p className="mt-1 flex gap-4">
         <a href={`tel:${place.phone}`} className="font-medium text-corisio-blue">{place.phone}</a>
-        {map && <a href={map} target="_blank" rel="noopener noreferrer" className="font-medium text-corisio-blue">Map</a>}
+        {hasPlace && (
+          <DirectionsLink destination={{ lat: place.latitude, lng: place.longitude, address: place.address }} label={place.name} className="font-medium text-corisio-blue">
+            Route
+          </DirectionsLink>
+        )}
       </p>
     </div>
   );

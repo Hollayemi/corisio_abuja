@@ -58,7 +58,22 @@ export function LocationFields({
 
   const { lat, lng, phoneOk } = locationState(value);
 
-  function locateMe() { /* unchanged */ }
+  function locateMe() {
+    if (!("geolocation" in navigator)) return setGeoError("This device can't share its location.");
+    setGeoError("");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(false);
+        onChange({ latitude: coords.latitude.toFixed(6), longitude: coords.longitude.toFixed(6) });
+      },
+      () => {
+        setLocating(false);
+        setGeoError("Couldn't get your location. Search or click the map instead.");
+      },
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
+  }
 
   return (
     <div className="space-y-5">

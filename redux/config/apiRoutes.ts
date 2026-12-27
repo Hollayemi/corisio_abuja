@@ -27,9 +27,7 @@ export const API_ROUTES = {
     create: "/admin/inventory",
     stats: "/admin/inventory/stats",
     products: "/admin/inventory",
-    product: (id: string) => `/admin/inventory/products/${id}`,
-    categories: "/admin/inventory/categories",
-    category: (id: string) => `/admin/inventory/categories/${id}`,
+    product: (id: string) => `/admin/inventory/${id}`,
   },
   cart: {
     validatePromo: "/promo-codes/validate",

@@ -6,7 +6,6 @@ import { useDialog } from "@/app/components/dialog/DialogProvider";
 import AdminPageHeader from "@/app/components/admin/AdminPageHeader";
 import { Pagination } from "@/app/components/admin/Pagination";
 import { StatCard, StatCardRow } from "@/app/components/admin/StatCard";
-import { CategoryListDialog } from "@/app/components/admin/inventory/CategoryListDialog";
 import { InventoryToolbar } from "@/app/components/admin/inventory/InventoryToolbar";
 import { ProductFormDialog } from "@/app/components/admin/inventory/ProductFormDialog";
 import { ProductTable, ProductTableSkeleton } from "@/app/components/admin/inventory/ProductTable";
@@ -48,16 +47,6 @@ export default function InventoryPage() {
   const s = stats.data?.data;
   const list = products.data?.data;
 
-  console.log({list})
-
-  function handleAddCategory() {
-    openDialog(({ close }) => <CategoryListDialog close={close} />, {
-      title: "Product Categories",
-      side: "center",
-      width: "xl",
-    });
-  }
-
   function handleAddProduct() {
     openDialog(({ close }) => <ProductFormDialog close={close} />, {
       title: "Add Product",
@@ -80,7 +69,6 @@ export default function InventoryPage() {
       String(p.reorderLevel),
       p.status,
     ]);
-    console.log(rows)
     const csv = [header, ...rows]
       .map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(","))
       .join("\n");
@@ -102,14 +90,6 @@ export default function InventoryPage() {
         description="Track stock levels, availability and inventory activity across Luxol."
         actions={
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleAddCategory}
-              className="flex h-11 items-center gap-2 rounded-xl border border-neutral-300 px-4 text-sm font-medium text-neutral-900 transition hover:bg-neutral-50"
-            >
-              <AdminIcon name="plus" className="size-4" />
-              Add Category
-            </button>
             <button
               type="button"
               onClick={handleAddProduct}

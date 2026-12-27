@@ -8,6 +8,7 @@ import {
   useGetCategoriesQuery,
   useListStorefrontProductsQuery,
 } from "@/redux/slices/catalogApi";
+import { categoryTree } from "@/lib/categories";
 import { SORTS } from "../shop/ShopClient";
 
 const PAGE_SIZE = 24;
@@ -64,7 +65,7 @@ export default function OffersClient() {
   const page = Math.min(requestedPage, totalPages);
 
   const state: State = { category, sort, page };
-  const categories = categoriesData?.data ?? [];
+  const categories = categoryTree(categoriesData?.data ?? []);
   const sortLabel = SORTS.find((s) => s.value === sort)?.label ?? "Biggest discount";
   const loading = isLoading || isFetching;
 
@@ -123,7 +124,7 @@ export default function OffersClient() {
                   aria-current={category === c.slug ? "true" : undefined}
                   className={pill(category === c.slug)}
                 >
-                  {c.name}
+                  {c.fullName}
                 </Link>
               </li>
             ))}

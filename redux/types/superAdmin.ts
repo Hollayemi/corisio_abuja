@@ -277,11 +277,12 @@ export type SACategory = {
   name: string;
   slug: string;
   parentId: string | null;
+  image: string | null;
   productsCount: number;
   active: boolean;
 };
 
-export type SACategoryInput = { name: string; parentId?: string | null; active?: boolean };
+export type SACategoryInput = { name: string; parentId?: string | null; active?: boolean; image?: string };
 
 /* ------------------------------------------------------------------ */
 /* Orders and payments                                                 */

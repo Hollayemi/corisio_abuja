@@ -10,6 +10,8 @@ import type { ProductStatus, ProductVariant, VariantOption } from "./inventory";
 
 /** A tile in "Shop by Categories" / the shop page category filter. */
 export type StorefrontCategory = {
+  /** Set on a sub-category */
+  parentId?: string | null;
   id: string;
   /** URL-safe identifier used in ?category=<slug> */
   slug: string;

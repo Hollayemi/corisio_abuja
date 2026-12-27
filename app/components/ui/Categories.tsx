@@ -45,8 +45,9 @@ export default function Categories({
     ...(fromShop
       ? []
       : [{ label: "Nearby", slug: "nearby", image: null, storeCount: storeCounts?.__nearby }]),
+    // Tiles show parent categories; each one includes its sub-categories
     ...(data?.data ?? [])
-      .slice()
+      .filter((c) => !c.parentId)
       .sort((a, b) => a.displayOrder - b.displayOrder)
       .map((c) => ({
         label: c.name,

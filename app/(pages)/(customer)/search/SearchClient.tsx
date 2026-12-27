@@ -15,6 +15,7 @@ import {
   useGetCategoriesQuery,
   useListStorefrontProductsQuery,
 } from "@/redux/slices/catalogApi";
+import { categoryTree } from "@/lib/categories";
 import { SORTS } from "../shop/ShopClient";
 
 const PAGE_SIZE = 20;
@@ -310,9 +311,9 @@ export default function SearchClient() {
   const searchParams = useSearchParams();
   const { data: categoriesData } = useGetCategoriesQuery();
 
-  const CATEGORY_OPTIONS: Option[] = (categoriesData?.data ?? []).map((c) => ({
+  const CATEGORY_OPTIONS: Option[] = categoryTree(categoriesData?.data ?? []).map((c) => ({
     value: c.slug,
-    label: c.name,
+    label: c.fullName,
   }));
 
   const q = (searchParams.get("q") ?? "").trim().slice(0, 80);

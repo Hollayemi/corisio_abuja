@@ -5,7 +5,9 @@ import { Field, SelectField, TextField } from "@/app/components/admin/inventory/
 import { ModalButton, ModalHeader } from "@/app/components/admin/inventory/ModalHeader";
 import { notify } from "@/lib/notify";
 import { getErrorMessage } from "@/redux/config/errors";
-import { useListCategoriesQuery, useListProductsQuery } from "@/redux/slices/inventoryApi";
+import { useListProductsQuery } from "@/redux/slices/inventoryApi";
+import { useGetCategoriesQuery } from "@/redux/slices/catalogApi";
+import { categoryTree } from "@/lib/categories";
 import {
   useCreatePromotionMutation,
   useUpdatePromotionMutation,
@@ -47,8 +49,9 @@ export function PromotionFormDialog({
   const [updatePromotion, { isLoading: updating }] = useUpdatePromotionMutation();
   const loading = creating || updating;
 
-  const { data: categoriesData } = useListCategoriesQuery();
-  const categories = categoriesData?.data.items ?? [];
+  // A promotion on a parent category covers its sub-categories too
+  const { data: categoriesData } = useGetCategoriesQuery();
+  const categories = categoryTree(categoriesData?.data ?? []);
 
   const [type, setType] = useState<PromotionType>(promotion?.type ?? "DISCOUNT_DEAL");
   const [name, setName] = useState(promotion?.name ?? "");
@@ -208,7 +211,7 @@ export function PromotionFormDialog({
               label="Category"
               value={categoryId}
               onChange={setCategoryId}
-              options={categories.map((c) => ({ label: c.name, value: c.id }))}
+              options={categories.map((c) => ({ label: c.fullName, value: c.id }))}
               placeholder="Select the category"
             />
           )}

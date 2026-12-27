@@ -2,14 +2,11 @@ import { toFormData } from "@/app/utils/to-form-data";
 import { API_ROUTES } from "../config/apiRoutes";
 import type {
   ApiSuccess,
-  Category,
-  CreateCategoryRequest,
   CreateProductRequest,
   InventoryStats,
   ListProductsParams,
   Paginated,
   Product,
-  UpdateCategoryRequest,
   UpdateProductRequest,
 } from "../types";
 import baseApi from "./baseApi";
@@ -73,48 +70,6 @@ export const inventoryApi = baseApi.injectEndpoints({
       ],
     }),
 
-    /** The "Product Categories" list. */
-    listCategories: builder.query<ApiSuccess<{items:Category[]}>, void>({
-      query: () => ({ url: API_ROUTES.inventory.categories }),
-      providesTags: (result) =>
-        result
-          ? [
-            ...result.data.items.map((c) => ({ type: "Category" as const, id: c.id })),
-            { type: "Category" as const, id: "LIST" },
-          ]
-          : [{ type: "Category" as const, id: "LIST" }],
-    }),
-
-    createCategory: builder.mutation<ApiSuccess<Category>, CreateCategoryRequest>({
-      query: (body) => ({
-        url: API_ROUTES.inventory.categories,
-        method: "POST",
-        data: toFormData(body),
-        formData: true
-      }),
-      invalidatesTags: [{ type: "Category", id: "LIST" }],
-    }),
-
-    updateCategory: builder.mutation<ApiSuccess<Category>, UpdateCategoryRequest>({
-      query: ({ id, ...body }) => ({
-        url: API_ROUTES.inventory.category(id),
-        method: "PATCH",
-        data: toFormData(body),
-        formData: true
-      }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: "Category", id },
-        { type: "Category", id: "LIST" },
-      ],
-    }),
-
-    deleteCategory: builder.mutation<ApiSuccess<{ id: string }>, string>({
-      query: (id) => ({ url: API_ROUTES.inventory.category(id), method: "DELETE" }),
-      invalidatesTags: (_result, _error, id) => [
-        { type: "Category", id },
-        { type: "Category", id: "LIST" },
-      ],
-    }),
   }),
 });
 
@@ -125,8 +80,4 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
-  useListCategoriesQuery,
-  useCreateCategoryMutation,
-  useUpdateCategoryMutation,
-  useDeleteCategoryMutation,
 } = inventoryApi;

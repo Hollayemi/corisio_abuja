@@ -4,7 +4,7 @@ import { useState } from "react";
 import { notify } from "@/lib/notify";
 import { getErrorMessage } from "@/redux/config/errors";
 import { useCreateProductMutation, useUpdateProductMutation } from "@/redux/slices/inventoryApi";
-import type { Product, ProductStatus, StoreSelectableProductStatus, VariantOption } from "@/redux/types";
+import type { Product, ProductStatus, StoreSelectableProductStatus } from "@/redux/types";
 
 const isStoreStatus = (s: ProductStatus): s is StoreSelectableProductStatus =>
   s === "ACTIVE" || s === "INACTIVE" || s === "DRAFT";
@@ -17,11 +17,7 @@ import {
 } from "./fields";
 import { ModalButton, ModalHeader } from "./ModalHeader";
 import { useGetCategoriesQuery } from "@/redux/slices/catalogApi";
-
-const VARIANT_OPTIONS = [
-  { label: "Standalone product (no variants)", value: "NONE" },
-  { label: "Parent product (has variants)", value: "PARENT" },
-];
+import { categoryTree } from "@/lib/categories";
 
 const UNIT_TYPES = ["pc", "kg", "g", "bag", "tray", "l", "ml", "pack"].map((u) => ({
   label: u,
@@ -43,15 +39,13 @@ export function ProductFormDialog({
   close: () => void;
 }) {
   const { data: categoriesData, isLoading: categoriesLoading } = useGetCategoriesQuery();
-  const categories = categoriesData?.data ?? [];
+  // A product goes in a sub-category when its category has them
+  const categories = categoryTree(categoriesData?.data ?? []).filter((c) => !c.hasChildren);
 
   const [createProduct, { isLoading: creating }] = useCreateProductMutation();
   const [updateProduct, { isLoading: updating }] = useUpdateProductMutation();
   const loading = creating || updating;
 
-  const [variantOption, setVariantOption] = useState<VariantOption>(
-    product?.variantOption ?? "NONE",
-  );
   const [name, setName] = useState(product?.name ?? "");
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
@@ -81,7 +75,7 @@ export function ProductFormDialog({
     unitType.length > 0 &&
     unitPrice.trim().length > 0 &&
     Number(unitPrice) >= 0 &&
-    (product || (stock.trim().length > 0 && Number(stock) >= 0)) &&
+    (product || (stock.trim().length > 0 && Number(stock) >= 0 && !!images?.length)) &&
     status.length > 0;
 
   async function handleSave() {
@@ -89,7 +83,6 @@ export function ProductFormDialog({
     setError("");
 
     const base = {
-      variantOption,
       name: name.trim(),
       categoryId,
       description: description.trim() || undefined,
@@ -106,7 +99,8 @@ export function ProductFormDialog({
         await updateProduct({ id: product.id, ...base, status: reviewLocked ? undefined : status }).unwrap();
         notify.success("Product updated", { message: `"${name}" was saved.` });
       } else {
-        await createProduct({ ...base, status, stock: Number(stock) }).unwrap();
+        // There is no variant editor yet, so new products are standalone
+        await createProduct({ ...base, variantOption: "NONE", status, stock: Number(stock) }).unwrap();
         notify.success("Product created", { message: `"${name}" was added to the catalog.` });
       }
       close();
@@ -118,7 +112,7 @@ export function ProductFormDialog({
   return (
     <>
       <ModalHeader
-        title="New Product"
+        title={product ? "Edit Product" : "New Product"}
         onBack={close}
         actions={
           <ModalButton onClick={handleSave} disabled={!valid} loading={loading}>
@@ -136,7 +130,7 @@ export function ProductFormDialog({
             <p className="mt-1 text-sm text-neutral-500">
               {product
                 ? "Update this product's pricing, inventory and storefront details."
-                : "Add a product to your Luxol catalog and manage its pricing, inventory and storefront details."}
+                : "Add a product to your catalog and manage its pricing, inventory and storefront details."}
             </p>
           </div>
           {product && (
@@ -148,14 +142,6 @@ export function ProductFormDialog({
 
         <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
           <div className="space-y-5">
-            <SelectField
-              label="Variant Option"
-              hint="Choose if it will have variants or it will be a parent product"
-              value={variantOption}
-              onChange={(v) => setVariantOption(v as VariantOption)}
-              options={VARIANT_OPTIONS}
-              placeholder="Select the variant option"
-            />
             <TextField
               label="Product Name"
               value={name}
@@ -170,7 +156,7 @@ export function ProductFormDialog({
               label="Category"
               value={categoryId}
               onChange={setCategoryId}
-              options={categories.map((c) => ({ label: c.name, value: c.id }))}
+              options={categories.map((c) => ({ label: c.fullName, value: c.id }))}
               placeholder={categoriesLoading ? "Loading categories..." : "Select the category"}
               disabled={categoriesLoading}
             />
@@ -183,6 +169,7 @@ export function ProductFormDialog({
             />
             <ImageUploadField
               label="Product Image"
+              hint={product ? "Adding pictures replaces the current ones" : "At least one picture is required. Up to 5MB each"}
               value={images ?? []}
               onChange={(files) => setImage(files.length > 0 ? files : null)}
               error={imageError}

@@ -44,19 +44,6 @@ export type Category = {
   updatedAt: string;
 };
 
-export type CreateCategoryRequest = {
-  name: string;
-  description?: string;
-  /** File, when the form includes a new image; omit to keep/skip */
-  image?: File | null;
-  status: CategoryStatus;
-  displayOrder: number;
-};
-
-export type UpdateCategoryRequest = Partial<CreateCategoryRequest> & {
-  id: string;
-};
-
 /**
  * A product can either stand alone or be the parent of variants (e.g. sizes),
  * matching the "Variant Option" field on the New Product form.

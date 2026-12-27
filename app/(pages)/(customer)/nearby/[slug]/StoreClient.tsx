@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { DAYS } from "@/app/components/admin/settings/store/fields";
 import { FALLBACK_STORE_IMAGE, formatKm, formatNaira, isStoreOpen, todayHoursLabel } from "@/app/utils/geo";
+import { DirectionsLink } from "@/app/components/maps/DirectionsLink";
 import { getErrorMessage } from "@/redux/config/errors";
 import { useGetPublicStoreQuery, useListPublicStoresQuery } from "@/redux/slices/publicStoresApi";
 import type { PublicStoreDetail } from "@/redux/types";
@@ -104,7 +105,7 @@ function StoreView({ store }: { store: PublicStoreDetail }) {
                       </p>
                       <p className="mt-0.5 text-sm text-neutral-500">{l.address}, {l.region}</p>
                     </div>
-                    <a href={`https://www.openstreetmap.org/directions?to=${l.latitude}%2C${l.longitude}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-corisio-blue hover:underline">Directions</a>
+                    <DirectionsLink destination={{ lat: l.latitude, lng: l.longitude }} label={store.name} className="text-sm font-semibold text-corisio-blue hover:underline">Directions</DirectionsLink>
                   </li>
                 ))}
               </ul>
@@ -165,7 +166,7 @@ function StoreView({ store }: { store: PublicStoreDetail }) {
           </dl>
 
           {primary && (
-            <a href={`https://www.openstreetmap.org/directions?to=${primary.latitude}%2C${primary.longitude}`} target="_blank" rel="noreferrer" className="mt-6 block rounded-lg bg-corisio-blue px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-corisio-blue/90">Get directions</a>
+            <DirectionsLink destination={{ lat: primary.latitude, lng: primary.longitude }} label={store.name} className="mt-6 block rounded-lg bg-corisio-blue px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-corisio-blue/90">Get directions</DirectionsLink>
           )}
           {(primary?.phone || store.phone) && (
             <a href={`tel:${(primary?.phone || store.phone || "").replace(/[\s()-]/g, "")}`} className="mt-2 block rounded-lg border border-neutral-200 px-4 py-3 text-center text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50">Call store</a>

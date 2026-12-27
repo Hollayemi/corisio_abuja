@@ -94,7 +94,11 @@ export default function ShopClient() {
   const page = Math.min(requestedPage, totalPages);
 
   const state: State = { category, q, sort, view, page };
-  const categoryLabel = categoriesData?.data.find((c) => c.slug === category)?.name;
+  const selected = categoriesData?.data.find((c) => c.slug === category);
+  const categoryLabel = selected?.name;
+  // The chosen parent (or the parent of the chosen sub-category) and what's under it
+  const parent = categoriesData?.data.find((c) => c.id === (selected?.parentId ?? selected?.id));
+  const subCategories = parent ? (categoriesData?.data.filter((c) => c.parentId === parent.id) ?? []) : [];
   const sortLabel = SORTS.find((s) => s.value === sort)?.label ?? "Featured";
 
   return (
@@ -141,6 +145,24 @@ export default function ShopClient() {
       <div className={`${container} py-3 sm:py-16`}>
         {/* Category filter */}
         <Categories fromShop category={category} />
+
+        {parent && subCategories.length > 0 && (
+          <nav aria-label={`Sub-categories of ${parent.name}`} className="mt-4">
+            <ul className="flex flex-wrap gap-2">
+              {[{ ...parent, name: `All ${parent.name}` }, ...subCategories].map((c) => (
+                <li key={c.id}>
+                  <Link
+                    href={`/shop?category=${c.slug}`}
+                    aria-current={c.slug === category ? "true" : undefined}
+                    className={`block rounded-full border px-4 py-2 text-sm font-medium ${c.slug === category ? "border-corisio-blue bg-corisio-blue text-white" : "border-neutral-200 text-neutral-700 hover:border-neutral-400"}`}
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         {/* Toolbar: sort + view */}
         <div className="mt-12 flex items-center justify-between border-y border-neutral-200 py-4 sm:mt-16">
