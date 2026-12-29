@@ -280,9 +280,17 @@ export type SACategory = {
   image: string | null;
   productsCount: number;
   active: boolean;
+  /** Percent. null = the parent's rate, else the platform rate. */
+  commissionRate: number | null;
 };
 
-export type SACategoryInput = { name: string; parentId?: string | null; active?: boolean; image?: string };
+export type SACategoryInput = {
+  name: string;
+  parentId?: string | null;
+  active?: boolean;
+  image?: string;
+  commissionRate?: number | null;
+};
 
 /* ------------------------------------------------------------------ */
 /* Orders and payments                                                 */

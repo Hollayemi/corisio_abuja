@@ -11,9 +11,11 @@ import { getErrorMessage } from "@/redux/config/errors";
 import { useCreateSACategoryMutation, useDeleteSACategoryMutation, useListSACategoriesQuery, useUpdateSACategoryMutation, useUploadSAImageMutation } from "@/redux/slices/superAdminApi";
 import type { SACategory } from "@/redux/types";
 
-function CategoryForm({ category, all, close }: { category?: SACategory; all: SACategory[]; close: () => void }) {
+function CategoryForm({ category, all, defaultParentId, close }: { category?: SACategory; all: SACategory[]; defaultParentId?: string; close: () => void }) {
+  const canCommission = useCan(PERMISSIONS.settingsManage);
+  const [rate, setRate] = useState(category?.commissionRate?.toString() ?? "");
   const [name, setName] = useState(category?.name ?? "");
-  const [parentId, setParentId] = useState(category?.parentId ?? "");
+  const [parentId, setParentId] = useState(category?.parentId ?? defaultParentId ?? "");
   const [active, setActive] = useState(category?.active ?? true);
   const [error, setError] = useState("");
   const [image, setImage] = useState(category?.image ?? "");
@@ -24,14 +26,16 @@ function CategoryForm({ category, all, close }: { category?: SACategory; all: SA
   // Two levels: only top-level categories can be parents, and a parent stays at the top
   const hasChildren = !!category && all.some((c) => c.parentId === category.id);
   const parents = all.filter((c) => !c.parentId && c.id !== category?.id);
-  const valid = name.trim().length >= 2;
+  const rateOk = rate.trim() === "" || /^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/.test(rate.trim());
+  const valid = name.trim().length >= 2 && rateOk;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!valid || busy) return;
     setError("");
     try {
-      const body = { name: name.trim(), parentId: parentId || null, active, image: image || undefined };
+      const body = { name: name.trim(), parentId: parentId || null, active, image: image || undefined,
+        commissionRate: canCommission ? (rate.trim() === "" ? null : Number(rate)) : undefined };
       if (category) await update({ id: category.id, ...body }).unwrap();
       else await create(body).unwrap();
       notify.success(category ? "Category saved" : "Category added");
@@ -66,6 +70,18 @@ function CategoryForm({ category, all, close }: { category?: SACategory; all: SA
         </select>
         {hasChildren && <span className="mt-1 block text-xs font-normal text-neutral-500">It has sub-categories, so it stays at the top level.</span>}
       </label>
+      <label className="block text-sm font-medium">Commission (%)
+        <input inputMode="decimal" value={rate} disabled={!canCommission} onChange={(e) => setRate(e.target.value)} aria-invalid={!rateOk} className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3 text-sm font-normal disabled:bg-neutral-50" />
+        <span className={`mt-1 block text-xs font-normal ${rateOk ? "text-neutral-500" : "text-red-600"}`}>
+          {!rateOk
+            ? "Enter a number from 0 to 100, with up to two decimals."
+            : !canCommission
+              ? "Only a super admin can change commission rates."
+              : parentId
+                ? "Leave empty to use the parent category's rate."
+                : "Leave empty to use the platform rate."}
+        </span>
+      </label>
       <label className="block text-sm font-medium">Picture
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => pickImage(e.target.files?.[0])} className="mt-1.5 block w-full text-sm font-normal" />
         {(uploading || image) && <span className="mt-1 block text-xs font-normal text-neutral-500">{uploading ? "Uploading..." : "Picture added"}</span>}
@@ -95,7 +111,7 @@ export default function CategoriesClient() {
       notify.error("Couldn't delete", { message: getErrorMessage(err) });
     }
   };
-  const open = (c?: SACategory) => items && openDialog(({ close }) => <CategoryForm category={c} all={items} close={close} />, { side: "center", width: "sm", title: c ? "Edit category" : "Add category" });
+  const open = (c?: SACategory, defaultParentId?: string) => items && openDialog(({ close }) => <CategoryForm category={c} all={items} defaultParentId={defaultParentId} close={close} />, { side: "center", width: "sm", title: c ? "Edit category" : "Add category" });
 
   return (
     <div className="space-y-6">
@@ -112,13 +128,14 @@ export default function CategoriesClient() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[600px] text-left text-sm">
               <thead><tr className="text-xs uppercase tracking-wide text-neutral-500">
-                <th scope="col" className="pb-4 font-medium">Name</th><th scope="col" className="pb-4 font-medium">Products</th><th scope="col" className="pb-4 font-medium">Status</th>{canManage && <th scope="col" className="pb-4 font-medium">Actions</th>}
+                <th scope="col" className="pb-4 font-medium">Name</th><th scope="col" className="pb-4 font-medium">Products</th><th scope="col" className="pb-4 font-medium">Commission</th><th scope="col" className="pb-4 font-medium">Status</th>{canManage && <th scope="col" className="pb-4 font-medium">Actions</th>}
               </tr></thead>
               <tbody>{categoryTree(items).map((c) => (
                 <tr key={c.id} className="border-t border-neutral-100">
                   <td className={`py-4 ${c.isSub ? "pl-6 text-neutral-700" : "font-medium"}`}>{c.isSub ? "↳ " : ""}{c.name}</td><td>{c.productsCount}</td>
+                  <td className="text-neutral-600">{c.commissionRate !== null ? `${c.commissionRate}%` : c.isSub ? "Same as parent" : "Platform rate"}</td>
                   <td><StatusBadge status={c.active ? "active" : "inactive"} /></td>
-                  {canManage && <td><div className="flex gap-2"><RowButton onClick={() => open(c)}>Edit</RowButton><RowButton onClick={() => confirmRemove(c)}>Delete</RowButton></div></td>}
+                  {canManage && <td><div className="flex gap-2"><RowButton onClick={() => open(c)}>Edit</RowButton><RowButton onClick={() => confirmRemove(c)}>Delete</RowButton>{!c.isSub && <RowButton onClick={() => open(undefined, c.id)}>Add sub-category</RowButton>}</div></td>}
                 </tr>
               ))}</tbody>
             </table>

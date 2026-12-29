@@ -1,6 +1,7 @@
 "use client";
 
 import { MotionConfig, motion } from "framer-motion";
+import { SoldOutPanel } from "@/app/components/admin/inventory/SoldOutPanel";
 import AdminPageHeader from "@/app/components/admin/AdminPageHeader";
 import AttentionList from "@/app/components/admin/overview/AttentionList";
 import InventoryCard from "@/app/components/admin/overview/InventoryCard";
@@ -30,6 +31,8 @@ export default function OverviewClient() {
           title="Business Overview"
           description="Here's a quick look at how your store is performing today."
         />
+
+        <SoldOutPanel linkToInventory />
 
         {overview ? (
           <Dashboard overview={overview} />

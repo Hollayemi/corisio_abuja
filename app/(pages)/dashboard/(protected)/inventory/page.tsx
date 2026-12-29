@@ -7,6 +7,8 @@ import AdminPageHeader from "@/app/components/admin/AdminPageHeader";
 import { Pagination } from "@/app/components/admin/Pagination";
 import { StatCard, StatCardRow } from "@/app/components/admin/StatCard";
 import { InventoryToolbar } from "@/app/components/admin/inventory/InventoryToolbar";
+import { ImportDialog } from "@/app/components/admin/inventory/ImportDialog";
+import { SoldOutPanel } from "@/app/components/admin/inventory/SoldOutPanel";
 import { ProductFormDialog } from "@/app/components/admin/inventory/ProductFormDialog";
 import { ProductTable, ProductTableSkeleton } from "@/app/components/admin/inventory/ProductTable";
 import { notify } from "@/lib/notify";
@@ -55,6 +57,14 @@ export default function InventoryPage() {
     });
   }
 
+  function handleImport() {
+    openDialog(({ close }) => <ImportDialog close={close} />, {
+      title: "Import products",
+      side: "center",
+      width: "lg",
+    });
+  }
+
   function handleExport() {
     if (!list || list.items.length === 0) return;
 
@@ -92,6 +102,14 @@ export default function InventoryPage() {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              onClick={handleImport}
+              className="flex h-11 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-900 transition hover:bg-neutral-50"
+            >
+              <AdminIcon name="upload" className="size-4" />
+              Import
+            </button>
+            <button
+              type="button"
               onClick={handleAddProduct}
               className="flex h-11 items-center gap-2 rounded-xl bg-corisio-blue px-4 text-sm font-medium text-white transition hover:brightness-110"
             >
@@ -101,6 +119,8 @@ export default function InventoryPage() {
           </div>
         }
       />
+
+      <SoldOutPanel />
 
       <StatCardRow>
         <StatCard

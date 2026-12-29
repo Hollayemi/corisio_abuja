@@ -11,6 +11,7 @@ import { useDeleteProductMutation } from "@/redux/slices/inventoryApi";
 import type { Product } from "@/redux/types";
 import { ProductStatusPill } from "./StatusPill";
 import { ProductFormDialog } from "./ProductFormDialog";
+import { useStockActions } from "./useStockActions";
 
 const COLUMNS = [
   "Product Name",
@@ -33,6 +34,7 @@ function formatUpdatedAt(iso: string) {
 
 function ProductRow({ product }: { product: Product }) {
   const { openDialog } = useDialog();
+  const actions = useStockActions();
   const [deleteProduct] = useDeleteProductMutation();
 
   function handleEdit() {
@@ -124,6 +126,25 @@ function ProductRow({ product }: { product: Product }) {
               icon: <AdminIcon name="edit" className="size-4" />,
             },
             {
+              label: "Restock",
+              onClick: () => actions.restock(product),
+              icon: <AdminIcon name="plus" className="size-4" />,
+            },
+            ...(product.status === "UNCONFIRMED"
+              ? [
+                  {
+                    label: "Keep listed as sold out",
+                    onClick: () => void actions.keepListed(product),
+                    icon: <AdminIcon name="package" className="size-4" />,
+                  },
+                  {
+                    label: "Hide from shop",
+                    onClick: () => void actions.hide(product),
+                    icon: <AdminIcon name="close" className="size-4" />,
+                  },
+                ]
+              : []),
+            {
               label: "Delete",
               onClick: handleDelete,
               icon: <AdminIcon name="trash" className="size-4" />,
@@ -137,7 +158,6 @@ function ProductRow({ product }: { product: Product }) {
 }
 
 export function ProductTable({ products }: { products: Product[] }) {
-  console.log(products)
   return (
     <div className="overflow-x-auto pb-21">
       <table className="w-full min-w-[860px] text-left">

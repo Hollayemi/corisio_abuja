@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatNaira, getDisplayPrice, toCartAddDetail } from "../../utils/product";
 import { useIsInCart } from "@/redux/hooks";
 import type { StorefrontProduct } from "@/redux/types";
+import CompareToggle from "../compare/CompareToggle";
 
 export default function ProductCard({ product }: { product: StorefrontProduct }) {
   // The real source of truth for the button label: stays "Added" for as
@@ -92,6 +93,7 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
             <del className="text-xs text-neutral-400">{formatNaira(wasPrice)}</del>
           ) : null}
         </p>
+        <CompareToggle product={product} className="mt-1" />
       </div>
     </article>
   );

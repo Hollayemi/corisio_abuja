@@ -28,6 +28,8 @@ export const API_ROUTES = {
     stats: "/admin/inventory/stats",
     products: "/admin/inventory",
     product: (id: string) => `/admin/inventory/${id}`,
+    stock: (id: string) => `/admin/inventory/${id}/stock`,
+    import: "/admin/inventory/import",
   },
   cart: {
     validatePromo: "/promo-codes/validate",

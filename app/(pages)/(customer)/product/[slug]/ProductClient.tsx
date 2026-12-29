@@ -3,6 +3,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { DeliveryIcon } from "@/app/components/ui/icons";
+import CompareToggle from "@/app/components/compare/CompareToggle";
 import ProductCard from "@/app/components/ui/ProductCard";
 import ProductGallery from "@/app/components/ui/ProductGallery";
 import ProductPurchase from "@/app/components/ui/ProductPurchase";
@@ -135,6 +136,7 @@ export default function ProductClient({ slug }: { slug: string }) {
             </p>
 
             <div className="mt-8">
+              <CompareToggle product={product} className="mb-6 text-sm" />
               <ProductPurchase product={product} variants={product.variants} />
             </div>
           </div>

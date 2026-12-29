@@ -86,10 +86,12 @@ export type AxiosBaseQueryArgs = {
   data?: AxiosRequestConfig["data"];
   params?: AxiosRequestConfig["params"];
   headers?: Record<string, string | undefined>;
+  /** For the few requests that take longer than usual */
+  timeout?: number;
 };
 
 const axiosBaseQuery = (): BaseQueryFn<AxiosBaseQueryArgs, unknown, ApiError> =>
-  async ({ url, method = "GET", data, params, headers }, { signal }) => {
+  async ({ url, method = "GET", data, params, headers, timeout }, { signal }) => {
     try {
       const response = await axiosInstance.request({
         url,
@@ -98,6 +100,7 @@ const axiosBaseQuery = (): BaseQueryFn<AxiosBaseQueryArgs, unknown, ApiError> =>
         params,
         signal,
         headers,
+        ...(timeout ? { timeout } : {}),
       });
 
       const body: unknown = response.data;

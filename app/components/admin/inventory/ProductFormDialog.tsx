@@ -39,8 +39,8 @@ export function ProductFormDialog({
   close: () => void;
 }) {
   const { data: categoriesData, isLoading: categoriesLoading } = useGetCategoriesQuery();
-  // A product goes in a sub-category when its category has them
-  const categories = categoryTree(categoriesData?.data ?? []).filter((c) => !c.hasChildren);
+  const categories = categoryTree(categoriesData?.data ?? []);
+  const topCategories = categories.filter((c) => !c.isSub);
 
   const [createProduct, { isLoading: creating }] = useCreateProductMutation();
   const [updateProduct, { isLoading: updating }] = useUpdateProductMutation();
@@ -48,6 +48,12 @@ export function ProductFormDialog({
 
   const [name, setName] = useState(product?.name ?? "");
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? "");
+  // The main category is the parent of the saved one; kept separately so it can be
+  // chosen before a sub-category is
+  const [pickedParent, setPickedParent] = useState("");
+  const saved = categories.find((c) => c.id === categoryId);
+  const parentId = pickedParent || (saved?.isSub ? saved.parentId : saved?.id) || "";
+  const subCategories = categories.filter((c) => c.isSub && c.parentId === parentId);
   const [description, setDescription] = useState(product?.description ?? "");
   const [images, setImage] = useState<File[] | null>(null);
   const [imageError, setImageError] = useState("");
@@ -63,8 +69,9 @@ export function ProductFormDialog({
   // Corisio's review statuses aren't the store's to change. A product in review or
   // suspended keeps its status; a rejected one starts as a draft until it's resubmitted.
   const reviewLocked = product?.status === "PENDING_REVIEW" || product?.status === "SUSPENDED";
-  const [status, setStatus] = useState<StoreSelectableProductStatus>(
-    !product ? "ACTIVE" : isStoreStatus(product.status) ? product.status : "DRAFT",
+  const soldOut = product?.status === "UNCONFIRMED";
+  const [status, setStatus] = useState<StoreSelectableProductStatus | "">(
+    !product ? "ACTIVE" : isStoreStatus(product.status) ? product.status : soldOut ? "" : "DRAFT",
   );
   const [tags, setTags] = useState<string[]>(product?.tags ?? []);
   const [error, setError] = useState("");
@@ -76,7 +83,8 @@ export function ProductFormDialog({
     unitPrice.trim().length > 0 &&
     Number(unitPrice) >= 0 &&
     (product || (stock.trim().length > 0 && Number(stock) >= 0 && !!images?.length)) &&
-    status.length > 0;
+    // A sold-out product may be saved without choosing what happens to it
+    (soldOut || status.length > 0);
 
   async function handleSave() {
     if (!valid || loading) return;
@@ -96,11 +104,11 @@ export function ProductFormDialog({
 
     try {
       if (product) {
-        await updateProduct({ id: product.id, ...base, status: reviewLocked ? undefined : status }).unwrap();
+        await updateProduct({ id: product.id, ...base, status: reviewLocked ? undefined : status || undefined }).unwrap();
         notify.success("Product updated", { message: `"${name}" was saved.` });
       } else {
         // There is no variant editor yet, so new products are standalone
-        await createProduct({ ...base, variantOption: "NONE", status, stock: Number(stock) }).unwrap();
+        await createProduct({ ...base, variantOption: "NONE", status: status || "ACTIVE", stock: Number(stock) }).unwrap();
         notify.success("Product created", { message: `"${name}" was added to the catalog.` });
       }
       close();
@@ -154,12 +162,25 @@ export function ProductFormDialog({
             )}
             <SelectField
               label="Category"
-              value={categoryId}
-              onChange={setCategoryId}
-              options={categories.map((c) => ({ label: c.fullName, value: c.id }))}
+              value={parentId}
+              onChange={(id) => {
+                setPickedParent(id);
+                // A category with sub-categories isn't a place for products itself
+                setCategoryId(topCategories.find((c) => c.id === id)?.hasChildren ? "" : id);
+              }}
+              options={topCategories.map((c) => ({ label: c.name, value: c.id }))}
               placeholder={categoriesLoading ? "Loading categories..." : "Select the category"}
               disabled={categoriesLoading}
             />
+            {subCategories.length > 0 && (
+              <SelectField
+                label="Sub-category"
+                value={subCategories.some((c) => c.id === categoryId) ? categoryId : ""}
+                onChange={setCategoryId}
+                options={subCategories.map((c) => ({ label: c.name, value: c.id }))}
+                placeholder="Select the sub-category"
+              />
+            )}
             <TextareaField
               label="Product Description"
               hint="Describe the product for customers."
@@ -248,7 +269,9 @@ export function ProductFormDialog({
               <SelectField
                 label="Product Status"
                 hint={
-                  product?.status === "REJECTED"
+                  soldOut
+                    ? "This product has sold out. Leave this empty to decide later."
+                    : product?.status === "REJECTED"
                     ? "Choose Active to resubmit this product for review."
                     : "Active products are visible and available for purchase."
                 }

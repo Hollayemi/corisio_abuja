@@ -3,6 +3,7 @@ import { API_ROUTES } from "../config/apiRoutes";
 import type {
   ApiSuccess,
   CreateProductRequest,
+  ImportReport,
   InventoryStats,
   ListProductsParams,
   Paginated,
@@ -70,6 +71,35 @@ export const inventoryApi = baseApi.injectEndpoints({
       ],
     }),
 
+    restockProduct: builder.mutation<ApiSuccess<{ productId: string; stock: number }>, { id: string; quantity: number }>({
+      query: ({ id, quantity }) => ({
+        url: API_ROUTES.inventory.stock(id),
+        method: "POST",
+        data: { delta: quantity, reason: "restock" },
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "Product", id },
+        { type: "Product", id: "LIST" },
+        "InventoryStats",
+      ],
+    }),
+
+    /** Check (dryRun) or save a CSV/Excel file of products. */
+    importProducts: builder.mutation<
+      ApiSuccess<ImportReport>,
+      { file: File; dryRun: boolean; publishWithoutImages: boolean }
+    >({
+      query: (body) => ({
+        url: API_ROUTES.inventory.import,
+        method: "POST",
+        data: toFormData(body),
+        formData: true,
+        timeout: 35_000,
+      }),
+      invalidatesTags: (_result, _error, { dryRun }) =>
+        dryRun ? [] : [{ type: "Product", id: "LIST" }, "InventoryStats"],
+    }),
+
   }),
 });
 
@@ -80,4 +110,6 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
+  useRestockProductMutation,
+  useImportProductsMutation,
 } = inventoryApi;

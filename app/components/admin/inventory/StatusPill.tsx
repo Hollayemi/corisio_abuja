@@ -28,6 +28,7 @@ const PRODUCT_STYLES: Record<ProductStatus, { label: string; className: string }
   PENDING_REVIEW: { label: "In review", className: "bg-[#fdf0da] text-amber-700" },
   REJECTED: { label: "Rejected", className: "bg-[#fbe9e9] text-red-600" },
   SUSPENDED: { label: "Suspended", className: "bg-[#fbe9e9] text-red-700" },
+  UNCONFIRMED: { label: "Sold out: unconfirmed", className: "bg-[#fdf0da] text-amber-700" },
 };
 
 export function ProductStatusPill({ status }: { status: ProductStatus }) {

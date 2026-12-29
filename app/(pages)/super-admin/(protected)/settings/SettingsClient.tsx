@@ -46,7 +46,7 @@ function SettingsForm({ initial }: { initial: SASettings }) {
       <fieldset disabled={!canManage} className="space-y-6">
         <label className="block text-sm font-medium">Commission (%)
           <input type="number" step="0.01" min={0} max={100} value={Number.isNaN(form.commissionPercent) ? "" : form.commissionPercent} onChange={(e) => setForm({ ...form, commissionPercent: e.target.valueAsNumber })} aria-invalid={!commissionOk} className={input} />
-          <span className="mt-1 block text-xs font-normal text-neutral-500">{commissionOk ? "Applies to new orders only." : "Enter a number from 0 to 100."}</span>
+          <span className="mt-1 block text-xs font-normal text-neutral-500">{commissionOk ? "Used where a category has no rate of its own. Applies to new orders only." : "Enter a number from 0 to 100."}</span>
         </label>
 
         <label className="block text-sm font-medium">Dispatch commission (%)

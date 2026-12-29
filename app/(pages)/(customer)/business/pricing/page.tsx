@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Business Pricing", description: "How
 const email = <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>;
 
 const sections: Section[] = [
-  { id: "commission", title: "Commission on online sales", body: <><p>Corisio charges a commission on orders placed and paid through the platform. We confirm your rate before you start selling.</p><p>It is calculated on the value of the items after discounts, not on the delivery fee.</p></> },
+  { id: "commission", title: "Commission on online sales", body: <><p>Corisio charges a commission on orders placed and paid through the platform. The rate depends on the product category, and we confirm yours before you start selling.</p><p>It is calculated on the value of the items after discounts, not on the delivery fee.</p></> },
   { id: "walkin", title: "Walk-in customers", body: <p>We take no commission on sales you make in your shop, even if the customer found you on Corisio.</p> },
   { id: "payouts", title: "Getting paid", body: <p>Earnings are recorded when a paid order is delivered. After any holding period, request a withdrawal to your Nigerian bank account from your dashboard.</p> },
   { id: "refunds", title: "Refunds", body: <p>If an order is refunded, the sale is taken out of your balance and the commission on it is returned to you.</p> },

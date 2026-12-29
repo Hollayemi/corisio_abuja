@@ -327,14 +327,14 @@ export default function StoreDetailClient({ id }: { id: string }) {
           {tab === "commission" && (
             <div className="max-w-xl">
               <dl className="grid grid-cols-3 gap-6">
-                <Field label="Platform rate">{s.commission.platformPercent}%</Field>
+                <Field label="Platform default">{s.commission.platformPercent}%</Field>
                 <Field label="This store's override">{s.commission.overridePercent === null ? "None" : `${s.commission.overridePercent}%`}</Field>
-                <Field label="Charged on new orders"><span className="font-semibold">{s.commission.effectivePercent}%</span></Field>
+                <Field label="Charged on new orders"><span className="font-semibold">{s.commission.overridePercent === null ? "By category" : `${s.commission.effectivePercent}%`}</span></Field>
               </dl>
 
               <div className="mt-8 border-t border-neutral-100 pt-6">
                 <label htmlFor="override" className="text-sm font-medium text-neutral-900">Override rate (%)</label>
-                <p className="mt-1 text-sm text-neutral-500">Leave empty to use the platform rate. Up to two decimals.</p>
+                <p className="mt-1 text-sm text-neutral-500">A rate here replaces every category rate for this store. Leave empty to charge each product its category&apos;s rate. Up to two decimals.</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <input
                     id="override"

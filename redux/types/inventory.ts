@@ -16,7 +16,9 @@ export type ProductStatus =
   | "DRAFT"
   | "PENDING_REVIEW"
   | "REJECTED"
-  | "SUSPENDED";
+  | "SUSPENDED"
+  /** Sold out; hidden until the store restocks it or decides otherwise. */
+  | "UNCONFIRMED";
 
 /** Statuses a store owner may pick themselves. */
 export type StoreSelectableProductStatus = Extract<ProductStatus, "ACTIVE" | "INACTIVE" | "DRAFT">;
@@ -130,6 +132,16 @@ export type Paginated<T> = {
   total: number;
   page: number;
   perPage: number;
+};
+
+/** What an import (or its check) did. */
+export type ImportReport = {
+  dryRun: boolean;
+  total: number;
+  toCreate: number;
+  toUpdate: number;
+  drafts: number;
+  errors: { row: number; name: string; messages: string[] }[];
 };
 
 /** The four numbers at the top of the Inventory page. */
