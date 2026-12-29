@@ -35,7 +35,7 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
           className="absolute inset-0"
         >
           <Image
-            src={product.images[0]}
+            src={product.images[0] || "/images/placeholder.png"}
             alt=""
             fill
             sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 46vw"

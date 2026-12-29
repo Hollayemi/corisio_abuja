@@ -76,7 +76,7 @@ function ProductRow({ product }: { product: Product }) {
               // Product photos come from wherever the backend stores uploads,
               // so this can't go through next/image's fixed remote-pattern allowlist.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={product.images[0]} alt="" className="size-full object-cover" />
+              <img src={product.images[0] || "/images/placeholder.png"} alt="" className="size-full object-cover" />
             ) : (
               <AdminIcon name="package" className="size-4 text-neutral-400" />
             )}

@@ -29,7 +29,7 @@ export default function ProductRow({ product }: { product: StorefrontProduct }) 
                 className="relative block size-24 shrink-0 sm:size-[140px]"
             >
                 <Image
-                    src={product.images[0]}
+                    src={product.images[0] || "/images/placeholder.png"}
                     alt=""
                     fill
                     sizes="140px"
